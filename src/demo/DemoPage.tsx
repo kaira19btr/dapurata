@@ -442,7 +442,6 @@ export default function DemoPage({ state, setState, onReset, onBackToHome }: Dem
         <div className="demo-bar" aria-label="Kendali demo aplikasi">
           <div className="demo-bar-meta">
             <span className="demo-title">Demo aplikasi</span>
-            <span className="demo-sample-tag">Data contoh</span>
             <button
               type="button"
               className="demo-reset-btn"
@@ -1517,6 +1516,9 @@ export default function DemoPage({ state, setState, onReset, onBackToHome }: Dem
           </section>
         )}
       </main>
+      <footer className="demo-footer">
+        <p>Prototipe lomba. Nama dapur, angka, dan harga adalah simulasi.</p>
+      </footer>
     </div>
   );
 }

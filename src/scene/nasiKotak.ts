@@ -936,8 +936,17 @@ function buildDrumstick(
   return grp;
 }
 
+export interface NasiKotakOptions {
+  /** Override hinged lid color (e.g. Ani #007E5D, Budi #F8C828, Citra #8A5A2B). */
+  lidColor?: number;
+  /** Skip interior food geometry for always-closed boxes in the multi-box groups. */
+  includeFood?: boolean;
+  /** Show the printed Dapurata outer label on top of the lid. */
+  includeLabel?: boolean;
+}
+
 /**
- * Build one complete open cream Indonesian nasi kotak meal box with 5 compartments + sambal cup.
+ * Build one complete cream Indonesian nasi kotak meal box with 5 compartments + sambal cup + hinged lid.
  * Box bottom rests flush at y = 0.
  * Dimensions: width 2.30 (X), height 0.36 (Y), depth 1.72 (Z).
  */
@@ -945,7 +954,9 @@ export function buildNasiKotak(
   assets: FoodAssets,
   variation = 0,
   detail: 'high' | 'low' = 'high',
+  options: NasiKotakOptions = {},
 ): THREE.Group {
+  const { lidColor, includeFood = true, includeLabel = lidColor === undefined } = options;
   const mats = (assets.geometries[0] as unknown as Record<string, unknown>)
     .__foodMats as InternalMats;
   const rng = createRng(9001 + variation * 733);
@@ -993,6 +1004,7 @@ export function buildNasiKotak(
   // Short right divider between Tahu goreng and Tempe goreng
   addRoundedBoxPart(box, divT, divH, 0.77, 0.545, divY, 0.425, mats.boxMat, trackGeo);
 
+  if (includeFood) {
   // Soft contact AO shadow plane inside each of the 5 compartments
   const addCompAO = (cx: number, cz: number, cw: number, cd: number) => {
     const g = trackGeo(new THREE.PlaneGeometry(cw, cd));
@@ -1291,6 +1303,7 @@ export function buildNasiKotak(
   tempe2.position.set(0.02, 0.145, 0.12);
   tempe2.rotation.set(0.46, -0.16 + (rng() - 0.5) * 0.2, -0.12);
   tempeGroup.add(tempe2);
+  } // end if (includeFood)
 
   // --- HINGED PAPERBOARD LID (closed by default, pivots along back rim) ---
   const lidW = W + 0.16;
@@ -1301,219 +1314,228 @@ export function buildNasiKotak(
   lidPivot.position.set(0, H + 0.012, -D / 2);
   box.add(lidPivot);
 
+  // Per-box colored lid material when requested so groups can transition colors cleanly
+  const lidMat =
+    lidColor !== undefined
+      ? (() => {
+          const m = new THREE.MeshPhysicalMaterial({
+            color: lidColor,
+            bumpMap: mats.boxMat.bumpMap,
+            bumpScale: 0.008,
+            roughness: 0.72,
+            metalness: 0,
+            envMapIntensity: 0.35,
+          });
+          assets.materials.push(m);
+          return m;
+        })()
+      : mats.boxMat;
+
   // Back hinge flap dropping down slightly to join tray rim cleanly
-  addRoundedBoxPart(lidPivot, lidW, lidWallH, lidThick, 0, lidWallH / 2, 0.004, mats.boxMat, trackGeo);
+  addRoundedBoxPart(lidPivot, lidW, lidWallH, lidThick, 0, lidWallH / 2, 0.004, lidMat, trackGeo);
   // Lid top cover sitting high enough to clear the overfilled rice & drumstick
-  addRoundedBoxPart(lidPivot, lidW, lidThick, lidD, 0, lidWallH + lidThick / 2, lidD / 2 - 0.02, mats.boxMat, trackGeo);
+  addRoundedBoxPart(lidPivot, lidW, lidThick, lidD, 0, lidWallH + lidThick / 2, lidD / 2 - 0.02, lidMat, trackGeo);
   // Front skirt wrapping over front tray flange
-  addRoundedBoxPart(lidPivot, lidW, lidWallH, lidThick, 0, lidWallH / 2, lidD - 0.04, mats.boxMat, trackGeo);
+  addRoundedBoxPart(lidPivot, lidW, lidWallH, lidThick, 0, lidWallH / 2, lidD - 0.04, lidMat, trackGeo);
   // Left & right side skirts
-  addRoundedBoxPart(lidPivot, lidThick, lidWallH, lidD - 0.04, -lidW / 2 + lidThick / 2, lidWallH / 2, lidD / 2 - 0.02, mats.boxMat, trackGeo);
-  addRoundedBoxPart(lidPivot, lidThick, lidWallH, lidD - 0.04, lidW / 2 - lidThick / 2, lidWallH / 2, lidD / 2 - 0.02, mats.boxMat, trackGeo);
+  addRoundedBoxPart(lidPivot, lidThick, lidWallH, lidD - 0.04, -lidW / 2 + lidThick / 2, lidWallH / 2, lidD / 2 - 0.02, lidMat, trackGeo);
+  addRoundedBoxPart(lidPivot, lidThick, lidWallH, lidD - 0.04, lidW / 2 - lidThick / 2, lidWallH / 2, lidD / 2 - 0.02, lidMat, trackGeo);
 
   // Small front lift tab so lid clearly invites clicking/opening
-  addRoundedBoxPart(lidPivot, 0.44, 0.024, 0.14, 0, lidWallH - 0.155, lidD + 0.03, mats.boxMat, trackGeo);
+  addRoundedBoxPart(lidPivot, 0.44, 0.024, 0.14, 0, lidWallH - 0.155, lidD + 0.03, lidMat, trackGeo);
 
-  // Printed flat label on top of lid (canvas texture, zero external assets)
-  const [lblC, lblCtx] = makeCanvas(512, 320);
-  lblCtx.fillStyle = '#FBFBF7';
-  lblCtx.fillRect(0, 0, 512, 320);
-  lblCtx.fillStyle = '#007E5D';
-  lblCtx.fillRect(0, 0, 512, 48);
-  lblCtx.fillStyle = '#F8C828';
-  lblCtx.fillRect(0, 48, 512, 12);
-  lblCtx.strokeStyle = '#14211C';
-  lblCtx.lineWidth = 8;
-  lblCtx.strokeRect(4, 4, 504, 312);
+  if (includeLabel) {
+    // Single printed label centered on top of lid (canvas texture, zero external assets)
+    const [lblC, lblCtx] = makeCanvas(560, 340);
+    lblCtx.fillStyle = '#FBFBF7';
+    lblCtx.fillRect(0, 0, 560, 340);
+    lblCtx.fillStyle = '#007E5D';
+    lblCtx.fillRect(0, 0, 560, 44);
+    lblCtx.fillStyle = '#F8C828';
+    lblCtx.fillRect(0, 44, 560, 12);
+    lblCtx.strokeStyle = '#14211C';
+    lblCtx.lineWidth = 8;
+    lblCtx.strokeRect(4, 4, 552, 332);
 
-  // Small dome mark on label header
-  lblCtx.fillStyle = '#14211C';
-  lblCtx.font = '700 44px Georgia, serif';
-  lblCtx.fillText('Dapurata', 32, 128);
-  lblCtx.fillStyle = '#56615B';
-  lblCtx.font = '600 22px system-ui, sans-serif';
-  lblCtx.fillText('BATCH P014-A  •  DAPUR ANI', 32, 170);
+    lblCtx.fillStyle = '#14211C';
+    lblCtx.font = '700 48px Georgia, serif';
+    lblCtx.fillText('Dapurata', 36, 122);
+    lblCtx.fillStyle = '#56615B';
+    lblCtx.font = '600 26px system-ui, sans-serif';
+    lblCtx.fillText('Batch P014-A', 36, 168);
+    lblCtx.fillStyle = '#14211C';
+    lblCtx.font = '700 30px system-ui, sans-serif';
+    lblCtx.fillText('Dapur Ani', 36, 212);
 
-  lblCtx.fillStyle = '#14211C';
-  lblCtx.fillRect(32, 204, 448, 48);
-  lblCtx.fillStyle = '#F8C828';
-  lblCtx.font = '700 22px system-ui, sans-serif';
-  lblCtx.fillText('KLIK UNTUK MEMBUKA KOTAK', 32, 236);
+    lblCtx.fillStyle = '#14211C';
+    lblCtx.fillRect(36, 238, 488, 62);
+    lblCtx.fillStyle = '#F8C828';
+    lblCtx.font = '700 28px system-ui, sans-serif';
+    lblCtx.fillText('Makan sebelum 18.40', 60, 279);
 
-  lblCtx.fillStyle = '#14211C';
-  lblCtx.font = '500 18px system-ui, sans-serif';
-  lblCtx.fillText('Nasi, ayam kecap, tahu, tempe, tumis buncis', 32, 286);
+    const labelTex = new THREE.CanvasTexture(lblC);
+    labelTex.colorSpace = THREE.SRGBColorSpace;
+    labelTex.anisotropy = 4;
+    labelTex.needsUpdate = true;
+    assets.textures.push(labelTex);
 
-  const labelTex = new THREE.CanvasTexture(lblC);
-  labelTex.colorSpace = THREE.SRGBColorSpace;
-  labelTex.needsUpdate = true;
-  assets.textures.push(labelTex);
+    const labelMat = new THREE.MeshPhysicalMaterial({
+      map: labelTex,
+      roughness: 0.72,
+      metalness: 0,
+      envMapIntensity: 0.35,
+    });
+    assets.materials.push(labelMat);
 
-  const labelMat = new THREE.MeshPhysicalMaterial({
-    map: labelTex,
-    roughness: 0.72,
-    metalness: 0,
-    envMapIntensity: 0.35,
-  });
-  assets.materials.push(labelMat);
+    const labelGeo = trackGeo(new THREE.PlaneGeometry(1.64, 0.99));
+    labelGeo.rotateX(-Math.PI / 2);
+    const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+    labelMesh.position.set(0, lidWallH + lidThick + 0.003, lidD / 2 - 0.02);
+    labelMesh.receiveShadow = true;
+    lidPivot.add(labelMesh);
+  }
 
-  const labelGeo = trackGeo(new THREE.PlaneGeometry(1.42, 0.90));
-  labelGeo.rotateX(-Math.PI / 2);
-  const labelMesh = new THREE.Mesh(labelGeo, labelMat);
-  labelMesh.position.set(-0.27, lidWallH + lidThick + 0.003, lidD / 2 - 0.02);
-  labelMesh.receiveShadow = true;
-  lidPivot.add(labelMesh);
-
-  // Halal Indonesia sticker on top-right of the closed lid (using uploaded image)
-  const [hlC, hlCtx] = makeCanvas(320, 360);
-  const drawOuterHalal = (img?: HTMLImageElement) => {
-    hlCtx.fillStyle = '#FFFFFF';
-    hlCtx.fillRect(0, 0, 320, 360);
-    hlCtx.strokeStyle = '#6A1B75';
-    hlCtx.lineWidth = 8;
-    hlCtx.strokeRect(4, 4, 312, 352);
-
-    if (img) {
-      // Fit the uploaded 1:1 logo cleanly with balanced padding
-      hlCtx.drawImage(img, 24, 18, 272, 272);
-    } else {
-      hlCtx.textAlign = 'center';
-      hlCtx.fillStyle = '#6A1B75';
-      hlCtx.font = '700 44px Georgia, serif';
-      hlCtx.fillText('HALAL', 160, 155);
-      hlCtx.font = '700 20px system-ui, sans-serif';
-      hlCtx.fillText('INDONESIA', 160, 190);
-    }
-
-    hlCtx.textAlign = 'center';
-    hlCtx.fillStyle = '#14211C';
-    hlCtx.font = '700 17px system-ui, sans-serif';
-    hlCtx.fillText('ID3411-0000-001', 160, 314);
-    hlCtx.fillStyle = '#56615B';
-    hlCtx.font = '600 14px system-ui, sans-serif';
-    hlCtx.fillText('DATA CONTOH', 160, 338);
-  };
-  drawOuterHalal();
-
-  const halalTex = new THREE.CanvasTexture(hlC);
-  halalTex.colorSpace = THREE.SRGBColorSpace;
-  halalTex.anisotropy = 4;
-  halalTex.needsUpdate = true;
-  assets.textures.push(halalTex);
-
-  const halalMat = new THREE.MeshPhysicalMaterial({
-    map: halalTex,
-    roughness: 0.56,
-    metalness: 0,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.32,
-    envMapIntensity: 0.45,
-  });
-  assets.materials.push(halalMat);
-
-  const halalStickerGeo = trackGeo(new THREE.PlaneGeometry(0.60, 0.68));
-  halalStickerGeo.rotateX(-Math.PI / 2);
-  const halalSticker = new THREE.Mesh(halalStickerGeo, halalMat);
-  halalSticker.position.set(0.80, lidWallH + lidThick + 0.005, lidD / 2 - 0.02);
-  halalSticker.receiveShadow = true;
-  lidPivot.add(halalSticker);
-
-  // Halal certificate card on the INNER face of the lid (visible when opened!)
-  const [inC, inCtx] = makeCanvas(640, 260);
-  const drawInnerHalal = (img?: HTMLImageElement) => {
-    inCtx.fillStyle = '#FBFBF7';
-    inCtx.fillRect(0, 0, 640, 260);
-    inCtx.fillStyle = '#007E5D';
-    inCtx.fillRect(0, 0, 640, 56);
-    inCtx.fillStyle = '#F8C828';
-    inCtx.fillRect(0, 56, 640, 10);
-    inCtx.strokeStyle = '#14211C';
-    inCtx.lineWidth = 8;
-    inCtx.strokeRect(4, 4, 632, 252);
-
-    inCtx.textAlign = 'left';
-    inCtx.fillStyle = '#FFFFFF';
-    inCtx.font = '700 24px system-ui, sans-serif';
-    inCtx.fillText('SERTIFIKAT HALAL  •  DATA CONTOH', 28, 37);
-
-    // White logo frame on left of inner certificate
-    inCtx.fillStyle = '#FFFFFF';
-    inCtx.fillRect(28, 86, 152, 152);
-    inCtx.strokeStyle = '#D8DED9';
-    inCtx.lineWidth = 3;
-    inCtx.strokeRect(28, 86, 152, 152);
-
-    if (img) {
-      inCtx.drawImage(img, 36, 94, 136, 136);
-    } else {
-      inCtx.textAlign = 'center';
-      inCtx.fillStyle = '#6A1B75';
-      inCtx.font = '700 28px Georgia, serif';
-      inCtx.fillText('HALAL', 104, 168);
-    }
-
-    // Certificate details on right
-    inCtx.textAlign = 'left';
-    inCtx.fillStyle = '#14211C';
-    inCtx.font = '700 26px Georgia, serif';
-    inCtx.fillText('Dapur Ani — Yogyakarta', 202, 126);
-    inCtx.fillStyle = '#14211C';
-    inCtx.font = '600 20px system-ui, sans-serif';
-    inCtx.fillText('No: ID3411-0000-001 (contoh)', 202, 164);
-    inCtx.fillStyle = '#56615B';
-    inCtx.font = '500 18px system-ui, sans-serif';
-    inCtx.fillText('Nasi, ayam kecap, tahu, tempe, tumis buncis', 202, 198);
-    inCtx.fillStyle = '#007E5D';
-    inCtx.font = '700 17px system-ui, sans-serif';
-    inCtx.fillText('Status: Terverifikasi (data contoh)', 202, 228);
-  };
-  drawInnerHalal();
-
-  const innerHalalTex = new THREE.CanvasTexture(inC);
-  innerHalalTex.colorSpace = THREE.SRGBColorSpace;
-  innerHalalTex.anisotropy = 4;
-  innerHalalTex.needsUpdate = true;
-  assets.textures.push(innerHalalTex);
-
-  // Load uploaded Halal Indonesia logo and paint onto both lid stickers
-  const halalImg = new Image();
-  halalImg.onload = () => {
-    drawOuterHalal(halalImg);
-    halalTex.needsUpdate = true;
-    drawInnerHalal(halalImg);
-    innerHalalTex.needsUpdate = true;
-  };
-  halalImg.src = '/assets/aistudio/image_b73d1de7.png';
-
-  const innerHalalMat = new THREE.MeshPhysicalMaterial({
-    map: innerHalalTex,
-    roughness: 0.72,
-    metalness: 0,
-    envMapIntensity: 0.35,
-  });
-  assets.materials.push(innerHalalMat);
-
-  const innerHalalGeo = trackGeo(new THREE.PlaneGeometry(1.76, 0.72));
-  innerHalalGeo.rotateX(Math.PI / 2);
-  const innerHalalMesh = new THREE.Mesh(innerHalalGeo, innerHalalMat);
-  innerHalalMesh.position.set(0, lidWallH - 0.004, lidD / 2 - 0.02);
-  lidPivot.add(innerHalalMesh);
-
-  // Subtle green paper seal strip draping over front lip
-  const sealGeo = trackGeo(new THREE.BoxGeometry(0.32, 0.17, 0.012));
-  const sealMat = new THREE.MeshPhysicalMaterial({
-    color: 0x007e5d,
-    roughness: 0.76,
-    metalness: 0,
-    envMapIntensity: 0.35,
-  });
-  assets.materials.push(sealMat);
-  const sealMesh = new THREE.Mesh(sealGeo, sealMat);
-  sealMesh.position.set(0, lidWallH - 0.08, lidD - 0.014);
-  sealMesh.castShadow = true;
-  lidPivot.add(sealMesh);
+  // Subtle green paper seal strip draping over front lip on hero cream box
+  if (lidColor === undefined) {
+    const sealGeo = trackGeo(new THREE.BoxGeometry(0.32, 0.17, 0.012));
+    const sealMat = new THREE.MeshPhysicalMaterial({
+      color: 0x007e5d,
+      roughness: 0.76,
+      metalness: 0,
+      envMapIntensity: 0.35,
+    });
+    assets.materials.push(sealMat);
+    const sealMesh = new THREE.Mesh(sealGeo, sealMat);
+    sealMesh.position.set(0, lidWallH - 0.08, lidD - 0.014);
+    sealMesh.castShadow = true;
+    lidPivot.add(sealMesh);
+  }
 
   box.userData.lidPivot = lidPivot;
+  box.userData.lidMaterial = lidMat;
   return box;
+}
+
+/**
+ * Procedural digital probe food thermometer.
+ * Local origin (0, 0, 0) is at the sharp steel tip so it inserts cleanly into the chicken drumstick.
+ */
+export function buildFoodThermometer(assets: FoodAssets): THREE.Group {
+  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+    assets.geometries.push(g);
+    return g;
+  };
+  const trackMat = <T extends THREE.Material>(m: T): T => {
+    assets.materials.push(m);
+    return m;
+  };
+
+  const grp = new THREE.Group();
+
+  const steelMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xdce2e0,
+      metalness: 0.92,
+      roughness: 0.22,
+      envMapIntensity: 1.0,
+    }),
+  );
+  const bodyMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x14211c,
+      metalness: 0.12,
+      roughness: 0.42,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
+    }),
+  );
+  const bezelMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xb3261e,
+      metalness: 0.05,
+      roughness: 0.48,
+    }),
+  );
+
+  // Sharp tapered probe tip + shaft
+  const tipGeo = trackGeo(new THREE.ConeGeometry(0.02, 0.12, 16));
+  tipGeo.rotateX(Math.PI);
+  const tip = new THREE.Mesh(tipGeo, steelMat);
+  tip.position.set(0, 0.06, 0);
+  grp.add(tip);
+
+  const shaftGeo = trackGeo(new THREE.CylinderGeometry(0.022, 0.02, 0.72, 16));
+  const shaft = new THREE.Mesh(shaftGeo, steelMat);
+  shaft.position.set(0, 0.48, 0);
+  shaft.castShadow = true;
+  grp.add(shaft);
+
+  // Guard collar where probe meets digital housing
+  const collarGeo = trackGeo(new THREE.CylinderGeometry(0.095, 0.065, 0.1, 20));
+  const collar = new THREE.Mesh(collarGeo, bezelMat);
+  collar.position.set(0, 0.87, 0);
+  collar.castShadow = true;
+  grp.add(collar);
+
+  // Ergonomic dark digital head housing
+  const headGeo = trackGeo(new THREE.BoxGeometry(0.68, 0.42, 0.15));
+  const head = new THREE.Mesh(headGeo, bodyMat);
+  head.position.set(0, 1.12, 0);
+  head.castShadow = true;
+  grp.add(head);
+
+  // Red warning frame around the LCD readout
+  const frameGeo = trackGeo(new THREE.BoxGeometry(0.72, 0.46, 0.11));
+  const frame = new THREE.Mesh(frameGeo, bezelMat);
+  frame.position.set(0, 1.12, -0.025);
+  grp.add(frame);
+
+  // High-contrast canvas LCD readout showing "62°C"
+  const [lcdC, lcdCtx] = makeCanvas(512, 296);
+  lcdCtx.fillStyle = '#FBFBF7';
+  lcdCtx.fillRect(0, 0, 512, 296);
+  lcdCtx.fillStyle = '#B3261E';
+  lcdCtx.fillRect(0, 0, 512, 74);
+  lcdCtx.fillStyle = '#FFFFFF';
+  lcdCtx.textAlign = 'center';
+  lcdCtx.font = '700 38px system-ui, sans-serif';
+  lcdCtx.fillText('BELUM MATANG', 256, 51);
+  lcdCtx.fillStyle = '#B3261E';
+  lcdCtx.font = '700 132px Georgia, serif';
+  lcdCtx.fillText('62°C', 256, 206);
+  lcdCtx.fillStyle = '#14211C';
+  lcdCtx.font = '700 34px system-ui, sans-serif';
+  lcdCtx.fillText('Batas aman 70°C', 256, 266);
+
+  const lcdTex = new THREE.CanvasTexture(lcdC);
+  lcdTex.colorSpace = THREE.SRGBColorSpace;
+  lcdTex.anisotropy = 4;
+  lcdTex.needsUpdate = true;
+  assets.textures.push(lcdTex);
+
+  const lcdMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      map: lcdTex,
+    }),
+  );
+
+  // Place screen on front face (+Z) and back face (-Z) so it is always sharp
+  const lcdGeo = trackGeo(new THREE.PlaneGeometry(0.60, 0.34));
+  const lcdFront = new THREE.Mesh(lcdGeo, lcdMat);
+  lcdFront.position.set(0, 1.12, 0.078);
+  grp.add(lcdFront);
+
+  const lcdBack = new THREE.Mesh(lcdGeo, lcdMat);
+  lcdBack.rotation.y = Math.PI;
+  lcdBack.position.set(0, 1.12, -0.083);
+  grp.add(lcdBack);
+
+  // Slight hanging ring accent on top
+  const capGeo = trackGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16));
+  const cap = new THREE.Mesh(capGeo, bodyMat);
+  cap.position.set(0, 1.35, 0);
+  grp.add(cap);
+
+  return grp;
 }
 
