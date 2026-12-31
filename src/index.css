@@ -17,7 +17,11 @@ button,input,select{font:inherit;color:inherit}a{color:inherit}
   linear-gradient(115deg, #14211C 0%, #0B4A38 45%, #007E5D 100%)}
 header.top{display:flex;align-items:center;gap:28px;padding-block:14px}
 header.top b{display:flex;align-items:center;gap:10px;font:700 24px 'Source Serif 4',serif;margin-right:auto}
+header.top .brand-btn{display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 header.top a{text-decoration:none;font-weight:500;padding:11px 0}header.top a:hover{text-decoration:underline}
+header.top a.demo-cta{background:var(--kunyit);color:var(--malam);font-weight:700;padding:10px 18px;border-radius:6px;border:2px solid var(--malam);box-shadow:3px 3px 0 var(--malam);white-space:nowrap;line-height:1.15;transition:transform .12s,box-shadow .12s,background .12s}
+header.top a.demo-cta:hover{text-decoration:none;background:#ffd342;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--malam)}
+header.top a.demo-cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--malam)}
 #cerita{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:1fr 1fr;gap:0 24px;padding-block:0 40px;min-height:min(720px,calc(100vh - 80px))}
 #cerita h1{align-self:end}#cerita #layar{grid-column:2;grid-row:1/3;align-self:center}.sambung{align-self:start}h1{font-size:clamp(38px,5vw,60px)}
 #kisah{margin-top:20px;min-height:6.4em;max-width:44ch;font-size:18px}
@@ -30,7 +34,7 @@ header.top a{text-decoration:none;font-weight:500;padding:11px 0}header.top a:ho
 .kecil{font-size:14px}
 @media(max-width:860px){.panggung{background:
   radial-gradient(85% 30% at 50% 46%, rgba(248,200,40,.45) 0%, rgba(248,200,40,.18) 45%, rgba(248,200,40,0) 100%),
-  linear-gradient(170deg, #14211C 0%, #0B4A38 50%, #007E5D 100%)}#cerita{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:36px;min-height:0}#cerita #layar{height:clamp(360px,54vh,480px);grid-column:1;grid-row:2;margin-inline:-16px}.lab{font-size:12px;padding:4px 8px}.lab b{font-size:13px}.aksi{gap:12px}.aksi .btn{min-width:186px;padding:0 14px}#titik button{width:24px}#titik{gap:0}.sambung{grid-row:3}#kisah{margin-top:0;min-height:5em}header.top a:not(:last-child){display:none}h1{padding-top:8px}}
+  linear-gradient(170deg, #14211C 0%, #0B4A38 50%, #007E5D 100%)}#cerita{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:36px;min-height:0}#cerita #layar{height:clamp(360px,54vh,480px);grid-column:1;grid-row:2;margin-inline:-16px}.lab{font-size:12px;padding:4px 8px}.lab b{font-size:13px}.aksi{gap:12px}.aksi .btn{min-width:186px;padding:0 14px}#titik button{width:24px}#titik{gap:0}.sambung{grid-row:3}#kisah{margin-top:0;min-height:5em}header.top a:not(:last-child){display:none}header.top a.demo-cta{padding:9px 14px;font-size:15px}h1{padding-top:8px}}
 
 #gerbang{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--malam)}
 #gerbang li{padding:20px 18px 0 0}#gerbang strong{display:block;font:700 clamp(30px,3.4vw,42px)/1 'Source Serif 4',serif;color:var(--daun);margin-bottom:12px;white-space:nowrap}#gerbang h3{font-size:18px;line-height:1.25}#gerbang p{margin-top:6px;font-size:16px}

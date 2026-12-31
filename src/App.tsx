@@ -141,7 +141,13 @@ const BUDI_COLOR_HEX = 0xf8c828;
 const CITRA_COLOR_HEX = 0x8a5a2b;
 const LID_OPEN_ANGLE = -Math.PI * 0.64;
 
-function LandingPage({ onOpenDemo }: { onOpenDemo: () => void }) {
+function LandingPage({
+  onOpenDemo,
+  onGoHome,
+}: {
+  onOpenDemo: () => void;
+  onGoHome: () => void;
+}) {
   const [langkah, setLangkah] = useState(0);
   const [webglReady, setWebglReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -1389,18 +1395,20 @@ function LandingPage({ onOpenDemo }: { onOpenDemo: () => void }) {
       <div className="panggung">
         <header className="top">
           <b>
-            <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
-              <circle cx="24" cy="24" r="24" fill="#14211C" />
-              <g stroke="#14211C" strokeWidth="1.500">
-                <path d="M24 31H9.500A14.500 14.500 0 0 1 13.700 20.700Z" fill="#F8C828" />
-                <path d="M24 31 13.700 20.700A14.500 14.500 0 0 1 24 16.500Z" fill="#fff" />
-                <path d="M24 31V16.500A14.500 14.500 0 0 1 34.300 20.700Z" fill="#F8C828" />
-                <path d="M24 31 34.300 20.700A14.500 14.500 0 0 1 38.500 31Z" fill="#fff" />
-              </g>
-              <circle cx="24" cy="13.500" r="2.600" fill="#F8C828" />
-              <rect x="7" y="32.500" width="34" height="3" rx="1.500" fill="#fff" />
-            </svg>
-            Dapurata
+            <button type="button" className="brand-btn" onClick={onGoHome}>
+              <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="24" fill="#14211C" />
+                <g stroke="#14211C" strokeWidth="1.500">
+                  <path d="M24 31H9.500A14.500 14.500 0 0 1 13.700 20.700Z" fill="#F8C828" />
+                  <path d="M24 31 13.700 20.700A14.500 14.500 0 0 1 24 16.500Z" fill="#fff" />
+                  <path d="M24 31V16.500A14.500 14.500 0 0 1 34.300 20.700Z" fill="#F8C828" />
+                  <path d="M24 31 34.300 20.700A14.500 14.500 0 0 1 38.500 31Z" fill="#fff" />
+                </g>
+                <circle cx="24" cy="13.500" r="2.600" fill="#F8C828" />
+                <rect x="7" y="32.500" width="34" height="3" rx="1.500" fill="#fff" />
+              </svg>
+              <span>Dapurata</span>
+            </button>
           </b>
           <a href="#mutu">Cek mutu</a>
           <a href="#jejak">Jejak kotak</a>
@@ -1408,6 +1416,7 @@ function LandingPage({ onOpenDemo }: { onOpenDemo: () => void }) {
           <a href="#hitung">Hitung pesanan</a>
           <a
             href="#demo"
+            className="demo-cta"
             onClick={(e) => {
               e.preventDefault();
               onOpenDemo();
@@ -1712,10 +1721,13 @@ function LandingPage({ onOpenDemo }: { onOpenDemo: () => void }) {
 }
 
 export default function App() {
-  const [isDemo, setIsDemo] = useState(() => window.location.hash === '#demo');
+  const [isDemo, setIsDemo] = useState(false);
   const [demoState, setDemoState] = useState<DemoState>(createInitialDemoState);
 
   useEffect(() => {
+    if (window.location.hash === '#demo') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     const onHashChange = () => {
       setIsDemo(window.location.hash === '#demo');
     };
@@ -1726,13 +1738,13 @@ export default function App() {
   const openDemo = () => {
     window.location.hash = '#demo';
     setIsDemo(true);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const backToHome = () => {
     history.replaceState(null, '', window.location.pathname + window.location.search);
     setIsDemo(false);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const resetDemo = () => {
@@ -1750,5 +1762,5 @@ export default function App() {
     );
   }
 
-  return <LandingPage onOpenDemo={openDemo} />;
+  return <LandingPage onOpenDemo={openDemo} onGoHome={backToHome} />;
 }
