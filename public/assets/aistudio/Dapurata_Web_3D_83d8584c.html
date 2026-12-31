@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dapurata</title>
+<meta name="claude:search" content="Halaman web Dapurata, layanan yang membagi satu pesanan makanan besar ke beberapa dapur rumahan. Pengunjung membuka tudung saji 3D, melihat 18 kotak makan terbagi ke tiga dapur, satu dapur gagal cek suhu, lalu diganti. Ada lima gerbang mutu, contoh kartu batch, rapor dapur, dan penghitung pesanan. Warna hijau daun pisang, kuning kunyit, dan hitam. Landing page katering, situs 3D interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&family=Work+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--daun:#007E5D;--tua:#006B4F;--kunyit:#F8C828;--malam:#14211C;--santan:#FFF1C2;--nasi:#FBFBF7;--tempe:#8A5A2B;--cabai:#B3261E}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;color-scheme:light;background:var(--nasi);color:var(--malam);font:17px/1.55 'Work Sans',system-ui,sans-serif;overflow-x:clip}
+section,header.top,footer{padding-inline:max(16px,calc((100vw - 1180px)/2))}
+section{padding-block:clamp(48px,7vw,96px)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,50px);max-width:17em}h2+p{margin-top:16px;max-width:60ch}
+button,input,select{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:3px solid var(--kunyit);outline-offset:3px;border-radius:4px}
+.btn{min-height:52px;padding:0 24px;border:0;border-radius:6px;background:var(--kunyit);color:var(--malam);font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+.panggung{background:var(--daun);color:#fff}
+header.top{display:flex;align-items:center;gap:28px;padding-block:14px}
+header.top b{display:flex;align-items:center;gap:10px;font:700 24px 'Source Serif 4',serif;margin-right:auto}
+header.top a{text-decoration:none;font-weight:500;padding:11px 0}header.top a:hover{text-decoration:underline}
+#cerita{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:1fr 1fr;gap:0 24px;padding-block:0 40px;min-height:min(720px,calc(100vh - 80px))}
+#cerita h1{align-self:end}#cerita #layar{grid-column:2;grid-row:1/3;align-self:center}.sambung{align-self:start}h1{font-size:clamp(38px,5vw,60px)}
+#kisah{margin-top:20px;min-height:6.4em;max-width:44ch;font-size:18px}
+.aksi{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:20px}.aksi .btn{min-width:210px}
+#titik{display:flex;gap:2px}#titik button{width:32px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+#titik i{width:14px;height:14px;border-radius:4px;border:2px solid #fff;transition:background .2s}#titik [aria-current=true] i{background:var(--kunyit);border-color:var(--kunyit)}
+#layar{position:relative;height:clamp(440px,76vh,680px);cursor:grab;touch-action:pan-y}#layar:active{cursor:grabbing}#layar canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.lab{position:absolute;left:0;top:0;padding:6px 11px;border-radius:6px;background:var(--nasi);color:var(--malam);font-size:14px;line-height:1.25;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}.lab b{display:block;font-size:16px}.lab.gagal{background:var(--cabai);color:#fff}
+#tunggu{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center}
+.kecil{font-size:14px}
+@media(max-width:860px){#cerita{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:36px;min-height:0}#cerita #layar{height:clamp(360px,54vh,480px);grid-column:1;grid-row:2;margin-inline:-16px}.aksi{gap:12px}.aksi .btn{min-width:186px;padding:0 14px}#titik button{width:24px}#titik{gap:0}.sambung{grid-row:3}#kisah{margin-top:0;min-height:5em}header.top a:not(:last-child){display:none}h1{padding-top:8px}}
+</style>
+<div class="panggung">
+<header class="top"><b><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#14211C"/><g stroke="#14211C" stroke-width="1.500"><path d="M24 31H9.500A14.500 14.500 0 0 1 13.700 20.700Z" fill="#F8C828"/><path d="M24 31 13.700 20.700A14.500 14.500 0 0 1 24 16.500Z" fill="#fff"/><path d="M24 31V16.500A14.500 14.500 0 0 1 34.300 20.700Z" fill="#F8C828"/><path d="M24 31 34.300 20.700A14.500 14.500 0 0 1 38.500 31Z" fill="#fff"/></g><circle cx="24" cy="13.500" r="2.600" fill="#F8C828"/><rect x="7" y="32.500" width="34" height="3" rx="1.500" fill="#fff"/></svg>Dapurata</b>
+<a href="#mutu">Cek mutu</a><a href="#jejak">Jejak kotak</a><a href="#rapor">Rapor Dapur</a><a href="#hitung">Hitung pesanan</a></header>
+<section id="cerita">
+ <h1>Satu pesanan besar, banyak dapur warga</h1>
+ <div id="layar" role="img" aria-label="Tudung saji tiga dimensi berisi 18 kotak makan"><div id="tunggu"><svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><path d="M15 84a60 60 0 0 1 120 0Z" fill="#F8C828"/><circle cx="75" cy="16" r="9" fill="#F8C828"/><rect x="4" y="90" width="142" height="10" rx="5" fill="#fff"/></svg><span id="muat">Menyiapkan tudung saji</span></div></div>
+ <div class="sambung"><p id="kisah" aria-live="polite">Di bawah tudung ini ada 180 porsi untuk satu acara. Terlalu banyak untuk satu dapur rumahan, tetapi pas untuk tiga dapur.</p>
+ <div class="aksi"><button class="btn" id="lanjut">Buka tudungnya</button><div id="titik" aria-label="Langkah cerita"></div></div>
+ <p class="kecil" style="margin-top:14px">Satu kotak mewakili sekitar 10 porsi. Nama dapur dan angka adalah data contoh.</p></div>
+</section></div>
+
+<style>
+#gerbang{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--malam)}
+#gerbang li{padding:20px 18px 0 0}#gerbang strong{display:block;font:700 clamp(30px,3.4vw,42px)/1 'Source Serif 4',serif;color:var(--daun);margin-bottom:12px;white-space:nowrap}#gerbang h3{font-size:18px;line-height:1.25}#gerbang p{margin-top:6px;font-size:16px}
+.aturan{margin-top:36px;padding:22px 24px;background:var(--cabai);color:#fff;border-radius:6px;font-size:19px;font-weight:500}
+@media(max-width:860px){#gerbang{grid-template-columns:minmax(0,1fr)}#gerbang li{display:grid;grid-template-columns:124px minmax(0,1fr);gap:0 14px;padding:16px 0;border-bottom:1px solid #D8DED9}#gerbang strong{font-size:30px;grid-row:span 2;margin:0}}
+</style>
+<section id="mutu"><h2>Makanan yang belum lolos tidak ikut berangkat</h2>
+<p>Satu dapur yang lalai bisa merugikan semua dapur. Karena itu setiap batch melewati lima pemeriksaan sebelum sampai ke pembeli.</p>
+<ol id="gerbang">
+<li><strong>50 porsi</strong><h3>Masuk jaringan</h3><p>Dapur diinspeksi, lalu uji masak 50 porsi dalam 2,5 jam.</p></li>
+<li><strong>11.30</strong><h3>Bahan datang</h3><p>Foto bahan dikirim ke pengawas sebelum mulai masak.</p></li>
+<li><strong>70°C</strong><h3>Suhu inti</h3><p>Tiga potong lauk diukur di bagian paling tebal.</p></li>
+<li><strong>60°C</strong><h3>Sebelum antar</h3><p>Makanan masih panas, takaran sesuai, segel dan QR terpasang.</p></li>
+<li><strong>2 jam</strong><h3>Serah terima</h3><p>Batas makan tertulis di label sejak makanan diterima.</p></li></ol>
+<p class="aturan">Rapor 95 pun tetap ditahan kalau suhunya tidak tercapai.</p></section>
+
+<style>
+#jejak{background:var(--kunyit)}#jejak>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px clamp(32px,7vw,110px);align-items:center}
+.kartu{background:var(--nasi);border-radius:6px;padding:26px 26px 22px;transform:rotate(1.5deg);box-shadow:14px 16px 0 #d9a90f}
+.kartu h3{font:700 28px/1.1 'Source Serif 4',serif;margin:4px 0 16px}.batas{background:var(--malam);color:#fff;padding:14px 16px;border-radius:4px;font-size:22px;font-weight:700}
+dl{margin:12px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #D8DED9}dt{color:#56615B}dd{margin:0;font-weight:600;text-align:right}
+.uang{display:flex;margin-top:28px;border-radius:6px;overflow:hidden;font-weight:600;line-height:1.3}.uang span{padding:14px 16px}
+@media(max-width:860px){#jejak>div{grid-template-columns:minmax(0,1fr)}.kartu{transform:none;box-shadow:8px 9px 0 #d9a90f}}
+</style>
+<section id="jejak"><div><div><h2>Penerima tahu siapa yang memasak</h2><p>Pindai QR di kotak untuk melihat dapur, jam matang, hasil cek suhu, dan batas waktu makan.</p>
+<p style="margin-top:28px;font-weight:600">Dari Rp15.000 per porsi buka puasa</p><div class="uang" style="margin-top:8px"><span style="flex:83;background:var(--daun);color:#fff">Rp12.500 untuk dapur</span><span style="flex:34;background:var(--malam);color:#fff">Rp2.500 antar, cek, layanan</span></div></div>
+<div class="kartu"><span class="kecil">Contoh kartu batch P014-A</span><h3>Dimasak oleh Dapur Ani</h3><div class="batas">Makan sebelum 18.40</div><dl><div><dt>Menu</dt><dd>Nasi, ayam kecap, tumis buncis</dd></div><div><dt>Matang</dt><dd>14.30</dd></div><div><dt>Suhu ayam</dt><dd>78°C, lolos</dd></div><div><dt>Diantar</dt><dd>15.45</dd></div><div><dt>Diterima</dt><dd>16.40</dd></div></dl></div></div></section>
+
+<style>
+#rapor{background:var(--malam);color:#fff}#rapor>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,90px);align-items:end}
+#nilai div{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);align-items:center;gap:14px;margin-top:10px}#nilai i{display:block;height:44px;background:var(--daun);border-radius:4px;font:700 18px/44px 'Work Sans';padding-left:12px}
+.naik{display:flex;align-items:baseline;gap:16px;margin-top:32px}.naik b{font:700 clamp(84px,12vw,140px)/.8 'Source Serif 4',serif;color:var(--kunyit)}
+@media(max-width:860px){#rapor>div{grid-template-columns:minmax(0,1fr)}#nilai div{grid-template-columns:128px minmax(0,1fr)}}
+</style>
+<section id="rapor"><div><div><h2>Kerja yang baik membuka pesanan berikutnya</h2><p>Setiap pesanan dinilai. Dapur dengan rapor lebih tinggi mendapat jatah lebih besar, maksimal 70% dari kapasitasnya supaya masakan tetap terjaga.</p><div class="naik"><b>94</b><span>Contoh rapor Dapur Ani,<br>naik dari 92 setelah satu pesanan</span></div></div>
+<div><div id="nilai"><div><span>Kebersihan</span><i style="width:100%">35%</i></div><div><span>Ketepatan waktu</span><i style="width:71.4%">25%</i></div><div><span>Takaran</span><i style="width:57.1%">20%</i></div><div><span>Penilaian pembeli</span><i style="width:57.1%">20%</i></div></div><p style="margin-top:22px">Dapur baru tidak harus menunggu punya nama. Sebanyak 10% porsi disisihkan untuk mereka.</p></div></div></section>
+
+<style>
+#hitung>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:36px;border:2px solid var(--malam);border-radius:6px;overflow:hidden}
+#isian{padding:28px;display:grid;gap:26px;align-content:start}#isian label,#isian legend{font-weight:600;padding:0}fieldset{border:0;margin:0;padding:0}
+.pilih{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pilih label{position:relative;cursor:pointer}.pilih input{position:absolute;opacity:0}.pilih span{display:block;padding:10px 16px;border:2px solid var(--malam);border-radius:6px;font-weight:500}.pilih input:checked+span{background:var(--malam);color:#fff}.pilih input:focus-visible+span{outline:3px solid var(--kunyit);outline-offset:2px}
+#porsi{width:100%;height:44px;accent-color:var(--daun);margin:0}output{display:block;font:700 56px/1 'Source Serif 4',serif;margin-top:8px}
+#hasil{background:var(--santan);padding:28px}#strip{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 18px;min-height:52px;align-content:flex-start}#strip i{width:15px;height:15px;border-radius:3px}#hasil dl div{border-color:#e3d08d}#hasil dt{color:#4d553f}#hasil .tot{font-size:21px}
+footer{background:var(--daun);color:#fff;padding-block:36px;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+@media(max-width:860px){#hitung>div{grid-template-columns:minmax(0,1fr)}#isian,#hasil{padding:22px 18px}}
+</style>
+<section id="hitung"><h2>Tidak hanya saat Ramadan</h2><p>Hitung perkiraan untuk buka puasa, Jumat Berkah, kajian, atau acara kampus.</p>
+<div><form id="isian"><fieldset><legend>Jenis pesanan</legend><div class="pilih"><label><input type="radio" name="jenis" id="j-buka" value="buka"><span>Buka puasa</span></label><label><input type="radio" name="jenis" id="j-rutin" value="rutin" checked><span>Rutin</span></label><label><input type="radio" name="jenis" id="j-acara" value="acara"><span>Acara</span></label></div></fieldset>
+<div><label for="porsi">Jumlah porsi</label><output id="angka" for="porsi">180</output><input type="range" id="porsi" min="150" max="600" step="10" value="180"><span class="kecil" id="min"></span></div></form>
+<div id="hasil"><b id="dapur"></b><div id="strip" aria-hidden="true"></div><dl id="rinci"></dl></div></div>
+<p class="kecil" style="margin-top:16px">Prototipe untuk lomba, belum menerima pesanan. Harga adalah asumsi yang masih diuji.</p></section>
+<footer><strong>Dapurata</strong><span>Kota Yogyakarta dan Sleman</span></footer>
+
+<script>{
+const $=i=>document.getElementById(i),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const J={buka:[15000,100,'buka puasa'],rutin:[15000,150,'rutin'],acara:[25000,100,'acara']};
+const warna=['#007E5D','#F8C828','#8A5A2B','#14211C','#5FA98F','#C99A0A','#B98A5E','#56615B','#003F2F'];
+function hitung(){
+  const [h,m]=J[document.querySelector('[name=jenis]:checked').value],r=$('porsi');r.min=m;const p=+r.value,n=Math.ceil(p/70);
+  $('angka').textContent=p;$('min').textContent=`Minimal ${m} porsi`;$('dapur').textContent=`Dikerjakan sekitar ${n} dapur rumahan`;
+  const k=Math.round(p/10);$('strip').innerHTML=Array.from({length:k},(_,i)=>`<i style="background:${warna[Math.floor(i*n/k)]}"></i>`).join('');
+  $('rinci').innerHTML=[[`${p} porsi x ${rp(h)}`,rp(p*h)],['Pajak daerah 10%',rp(p*h*.1)],['Total',rp(p*h*1.1)],['Uang muka 50%',rp(p*h*.55)]].map(([a,b],i)=>`<div${i==2?' class="tot"':''}><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+}
+$('isian').addEventListener('input',hitung);$('isian').addEventListener('submit',e=>e.preventDefault());
+window.claude?.hot?.snapshot(()=>({j:document.querySelector('[name=jenis]:checked').value,p:$('porsi').value}));
+const isi=d=>{if(d?.j&&$('j-'+d.j)){$('j-'+d.j).checked=true;hitung();$('porsi').value=d.p}hitung()};
+window.claude?.hot?.ready?window.claude.hot.ready(isi):isi(window.claude?.hot?.data);
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),kotak=$('layar');
+const S=[
+ ['Buka tudungnya','Di bawah tudung ini ada 180 porsi untuk satu acara. Terlalu banyak untuk satu dapur rumahan, tetapi pas untuk tiga dapur.'],
+ ['Bagi ke tiga dapur','Satu pesanan, satu harga, satu penanggung jawab. Pembeli tidak perlu mengurus tiga dapur sendiri.'],
+ ['Cek suhu ayamnya','Jatah mengikuti kapasitas dan rapor. Dapur Ani memasak 68 porsi, Dapur Budi 62, dan Dapur Citra 50.'],
+ ['Ganti yang ditahan','Ayam di Dapur Citra baru 62°C, padahal batasnya 70°C. Lima puluh porsi itu ditahan dan tidak ikut diantar.'],
+ ['Ulangi dari awal','Dapur Ani dan Dapur Budi memasak 25 porsi tambahan. Pembeli tetap menerima 180 porsi.']];
+let langkah=0,ubah=()=>{};
+$('titik').innerHTML=S.map((_,i)=>`<button type="button" aria-label="Langkah ${i+1}"><i></i></button>`).join('');
+function ke(n){langkah=n;$('lanjut').textContent=S[n][0];$('kisah').textContent=S[n][1];[...$('titik').children].forEach((b,i)=>b.setAttribute('aria-current',i==n));ubah()}
+$('lanjut').onclick=()=>ke((langkah+1)%S.length);[...$('titik').children].forEach((b,i)=>b.onclick=()=>ke(i));ke(0);
+
+function mulai(){
+ const T=THREE,diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100),dunia=new T.Group();sc.add(dunia);
+ // studio kecil untuk pantulan: dinding hangat dan dua jendela
+ const st=new T.Scene(),bidang=(w,h,x,y,z,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m)};
+ st.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.MeshBasicMaterial({color:0x9fb5a9,side:1})));
+ bidang(5,7,-8,8,7,'#ffffff',7);bidang(5,7,-2.4,9,9,'#ffffff',7);bidang(3,12,12,4,1,'#ffe9b0',4);bidang(30,30,0,-9,0,'#00513b',1);
+ sc.environment=new T.PMREMGenerator(R).fromScene(st,.02).texture;
+ const sun=new T.DirectionalLight(0xffffff,1.7);sun.position.set(-5,11,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sun.shadow.radius=6;sun.shadow.normalBias=.05;sun.shadow.bias=-.0004;sc.add(sun);
+ const mat=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.28,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.75,...o});
+ const kuning=mat('#F8C828'),putih=mat('#FBFBF7'),malam=mat('#14211C'),mesh=(g,m,p,sh=true)=>{const x=new T.Mesh(g,m);x.castShadow=sh;x.receiveShadow=true;p.add(x);return x};
+ const lantai=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({color:0x00261b,opacity:.34}));lantai.rotation.x=-Math.PI/2;lantai.receiveShadow=true;dunia.add(lantai);
+ // nampan
+ const piring=(r,m,h=.16)=>{const g=new T.Group(),p=[[0,0],[r*.86,0],[r,h*.7],[r,h],[r*.965,h],[r*.84,h*.5],[0,h*.5]].map(a=>new T.Vector2(...a));mesh(new T.LatheGeometry(p,72),m,g);return g};
+ const nampan=piring(2.55,putih.clone(),.24);nampan.children[0].material.side=2;dunia.add(nampan);
+ // tudung saji: delapan panel seperti logo
+ const tudung=new T.Group();dunia.add(tudung);const rt=2.22;
+ for(let i=0;i<8;i++){const m=(i%2?putih:kuning).clone();m.side=2;const g=new T.SphereGeometry(rt,20,40,i*Math.PI/4+.018,Math.PI/4-.036,.05,Math.PI/2-.05);mesh(g,m,tudung)}
+ const dalam=mesh(new T.SphereGeometry(rt*.985,48,24,0,Math.PI*2,0,Math.PI/2),malam.clone(),tudung);dalam.material.side=2;
+ const cincin=mesh(new T.TorusGeometry(rt,.09,18,90),putih,tudung);cincin.rotation.x=Math.PI/2;
+ mesh(new T.SphereGeometry(.3,32,24),kuning,tudung).position.y=rt+.24;mesh(new T.CylinderGeometry(.2,.3,.12,32),malam,tudung).position.y=rt+.01;
+ // kotak makan
+ const bulat=(w,h,r)=>{const s=new T.Shape(),a=w/2,b=.035;const q=a-b;s.moveTo(-q+r,-q);s.lineTo(q-r,-q);s.quadraticCurveTo(q,-q,q,-q+r);s.lineTo(q,q-r);s.quadraticCurveTo(q,q,q-r,q);s.lineTo(-q+r,q);s.quadraticCurveTo(-q,q,-q,q-r);s.lineTo(-q,-q+r);s.quadraticCurveTo(-q,-q,-q+r,-q);const g=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:6});g.rotateX(-Math.PI/2);g.translate(0,b,0);return g};
+ const gb=bulat(.62,.25,.1),gt=bulat(.67,.12,.11),W={polos:'#FFF1C2',a:'#00A279',b:'#F8C828',c:'#A9713A',x:'#B3261E'};
+ const K=Array.from({length:23},(_,i)=>{const g=new T.Group();mesh(gb,putih,g);const t=mesh(gt,mat(W.polos),g);t.position.y=.25;dunia.add(g);return{g,t,dari:new T.Vector3(),ke:new T.Vector3(),w:new T.Color(W.polos),s:1,ks:1,ds:1,mulai:0,tinggi:0}});
+ // alas dapur
+ const alas=['#005C44','#C99A0A','#6E4520'].map(c=>{const p=piring(1.22,mat(c),.12);p.children[0].material.side=2;dunia.add(p);return p});
+ const label=['Dapur Ani','Dapur Budi','Dapur Citra'].map(n=>{const d=document.createElement('div');d.className='lab';d.dataset.n=n;kotak.append(d);return d});
+ let sempit=false,sd=0,posD=[];const tuju={tudung:new T.Vector3(),tilt:0,nampan:new T.Vector3(),ns:1,alas:0,jarak:12,lihat:new T.Vector3()},kini={tilt:0,ns:1,alas:0,jarak:16,lihat:new T.Vector3(0,1,0)};
+ const slot=(k,j)=>{const l=Math.floor(j/4),q=j%4;return new T.Vector3(posD[k][0]+(q%2-.5)*.74,.09+l*.39,posD[k][1]+(q<2?-.37:.37))};
+ function susun(langsung){
+  const w=kotak.clientWidth,h=kotak.clientHeight,asp=w/h;sempit=asp<1.15;R.setSize(w,h,false);cam.aspect=asp;cam.updateProjectionMatrix();
+  posD=sempit?[[-1.45,-.7],[1.45,-.7],[0,2.75]]:[[-2.95,1.2],[0,1.75],[2.95,1.2]];
+  const n=langkah,b=n>=2,z=sempit?-3.9:-2.3;
+  tuju.nampan.set(0,0,b?z:0);tuju.ns=b?.72:1;tuju.tudung.set(n==1?1.5:0,n==0?.2:b?.16:2.5,b?z:n==1?-1.1:0);tuju.tilt=n==1?-.42:0;tuju.alas=b?1:0;
+  const lebar=b?(sempit?2.9:4.4):n==1?3.5:2.9,tinggi=b?(sempit?4.1:2.7):n==1?3.3:2.1,t=Math.tan(Math.PI/12);tuju.jarak=Math.max(lebar/(t*asp),tinggi/t)+1.2;tuju.lihat.set(n==1?.75:0,b?.7:n==1?1.9:1.25,b?-.1:0);
+  const now=performance.now();
+  K.forEach((o,i)=>{o.dari.copy(o.g.position);o.ds=o.g.scale.x;let p,w='polos',s=1,tg=1.3;
+   if(i>17){const j=i-18;s=n==4?1:0;p=n==4?slot(j<3?0:1,j<3?7+j:6+j-3):new T.Vector3(0,.3,z);w=j<3?'a':'b';if(n!=4)tg=0}
+   else if(!b){const l=Math.floor(i/9),q=i%9;p=new T.Vector3((q%3-1)*.76,.14+l*.39,(Math.floor(q/3)-1)*.76)}
+   else{const k=i<7?0:i<13?1:2;p=slot(k,i-[0,7,13][k]);w='abc'[k];if(k==2&&n>2){w='x';tg=0;if(n==4)s=.72}}
+   if(p.distanceTo(o.dari)<.05)tg=0;
+   o.ke.copy(p);o.w.set(W[w]);o.ks=s;o.tinggi=tg;o.mulai=now+(i%18)*(n==4&&i>17?0:38)+(i>17?(i-18)*130:0);
+   if(langsung||diam){o.g.position.copy(p);o.dari.copy(p);o.ds=s;o.g.scale.setScalar(Math.max(s,.001));o.t.material.color.copy(o.w);o.tinggi=0}});
+  const isi=[['68 porsi','62 porsi','50 porsi'],['68 porsi','62 porsi','Ditahan, 62°C'],['68 + 25 porsi','62 + 25 porsi','Ditahan']][n-2];
+  label.forEach((d,i)=>{d.style.opacity=b?1:0;if(isi){d.innerHTML=`${d.dataset.n}<b>${isi[i]}</b>`;d.classList.toggle('gagal',i==2&&n>2)}});
+  if(langsung||diam){tudung.position.copy(tuju.tudung);nampan.position.copy(tuju.nampan);Object.assign(kini,{tilt:tuju.tilt,ns:tuju.ns,alas:tuju.alas,jarak:tuju.jarak});kini.lihat.copy(tuju.lihat)}
+ }
+ // putar dengan jari atau tetikus
+ let ry=-.35,vy=0,tarik=null,arahX=0,arahY=0,klik=0;
+ kotak.addEventListener('pointerdown',e=>{tarik=e.clientX;klik=0;try{kotak.setPointerCapture(e.pointerId)}catch{}});
+ kotak.addEventListener('pointermove',e=>{const r=kotak.getBoundingClientRect();arahX=(e.clientX-r.left)/r.width-.5;arahY=(e.clientY-r.top)/r.height-.5;if(tarik!=null){vy=(e.clientX-tarik)*.008;klik+=Math.abs(e.clientX-tarik);ry+=vy;tarik=e.clientX}});
+ kotak.addEventListener('pointerup',()=>{if(tarik!=null&&klik<5&&langkah==0)ke(1);tarik=null});kotak.addEventListener('pointercancel',()=>tarik=null);
+ const v=new T.Vector3();let lama=performance.now(),jalan=true,tampil=true;
+ function gambar(now){
+  const dt=Math.min((now-lama)/1000,.05);lama=now;const a=diam?1:1-Math.exp(-dt*4.2);
+  if(tarik==null){vy*=.92;ry+=vy;const pulang=langkah>1?0:langkah==1?-.3:null;if(pulang!=null)ry+=(Math.atan2(Math.sin(pulang-ry),Math.cos(pulang-ry)))*a*.5;else if(!diam)ry+=dt*.16}
+  dunia.rotation.y=ry;const goyang=diam?0:Math.sin(now/900)*.045;
+  v.copy(tuju.tudung);if(langkah<2)v.y+=langkah?goyang:0;tudung.position.lerp(v,a);kini.tilt+=(tuju.tilt-kini.tilt)*a;tudung.rotation.z=kini.tilt;
+  nampan.position.lerp(tuju.nampan,a);kini.ns+=(tuju.ns-kini.ns)*a;nampan.scale.setScalar(kini.ns);tudung.scale.setScalar(kini.ns);
+  kini.alas+=(tuju.alas-kini.alas)*a;alas.forEach((p,i)=>{p.position.set(posD[i][0],0,posD[i][1]);p.scale.setScalar(Math.max(kini.alas,.001));p.visible=kini.alas>.02});
+  K.forEach(o=>{const t=Math.min(Math.max((now-o.mulai)/750,0),1),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;if(!diam){o.g.position.lerpVectors(o.dari,o.ke,e);o.g.position.y+=Math.sin(Math.PI*e)*o.tinggi;o.g.scale.setScalar(Math.max(o.ds+(o.ks-o.ds)*e,.001));o.t.material.color.lerp(o.w,t>.3?a*1.4>1?1:a*1.4:0)}o.g.visible=o.g.scale.x>.02});
+  kini.jarak+=(tuju.jarak-kini.jarak)*a;kini.lihat.lerp(tuju.lihat,a);
+  const el=(langkah>1?.62:.36)+(diam?0:arahY*.1);gambar.el=(gambar.el??el)+(el-(gambar.el??el))*a;const az=diam?0:arahX*.22;gambar.az=(gambar.az??0)+(az-(gambar.az??0))*a;
+  cam.position.set(Math.sin(gambar.az)*Math.cos(gambar.el),Math.sin(gambar.el),Math.cos(gambar.az)*Math.cos(gambar.el)).multiplyScalar(kini.jarak).add(kini.lihat);cam.lookAt(kini.lihat);
+  R.render(sc,cam);
+  if(langkah>1){const w=kotak.clientWidth,h=kotak.clientHeight;label.forEach((d,i)=>{v.set(posD[i][0],0,posD[i][1]+1.05).applyMatrix4(dunia.matrixWorld).project(cam);const lw=d.offsetWidth,geser=sempit?[-34,34,0][i]:0,x=Math.min(Math.max((v.x+1)/2*w-lw/2+geser,6),w-lw-6),y=Math.min((1-v.y)/2*h+8,h-d.offsetHeight);d.style.transform=`translate(${x}px,${y}px)`})}
+ }
+ const putar=t=>{if(!jalan)return;gambar(t);requestAnimationFrame(putar)};
+ ubah=()=>susun();susun(true);
+ const ro=new ResizeObserver(()=>susun(true));ro.observe(kotak);
+ const io=new IntersectionObserver(([e])=>{const j=e.isIntersecting;if(j&&!jalan){jalan=true;lama=performance.now();requestAnimationFrame(putar)}else if(!j)jalan=false});io.observe(kotak);
+ $('tunggu').remove();kotak.prepend(R.domElement);requestAnimationFrame(putar);
+}
+try{if(!window.THREE)throw 0;mulai()}catch(e){console.error(e);const m=$('muat');if(m)m.textContent='Tampilan 3D tidak didukung di perangkat ini. Ceritanya tetap bisa dibaca di bawah.'}
+}</script>
+</body></html>
