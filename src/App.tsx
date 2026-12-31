@@ -10,6 +10,13 @@ import {
   FoodAssets,
 } from './scene/nasiKotak';
 import { StorySoundEngine } from './scene/sound';
+import BackgroundMusic from './components/BackgroundMusic';
+
+declare global {
+  interface Window {
+    __dapurataReady?: () => void;
+  }
+}
 
 type Jenis = 'buka' | 'rutin' | 'acara';
 
@@ -146,9 +153,11 @@ const LID_OPEN_ANGLE = -Math.PI * 0.64;
 function LandingPage({
   onOpenDemo,
   onGoHome,
+  onSceneReady,
 }: {
   onOpenDemo: () => void;
   onGoHome: () => void;
+  onSceneReady: () => void;
 }) {
   const [langkah, setLangkah] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -166,6 +175,8 @@ function LandingPage({
   const reducedMotionRef = useRef(false);
   const sceneGoToStepRef = useRef<(n: number) => void>(() => {});
   const setStepRef = useRef<(n: number) => void>(() => {});
+  const onSceneReadyRef = useRef(onSceneReady);
+  onSceneReadyRef.current = onSceneReady;
 
   useEffect(() => {
     const engine = new StorySoundEngine();
@@ -207,6 +218,15 @@ function LandingPage({
     let foodAssets: FoodAssets | null = null;
     let cleanupPointer = () => {};
     let cleanupContextLost = () => {};
+    let readyTimer = 0;
+
+    const notifyReady = () => {
+      if (disposed || readyTimer) return;
+      // Let React flush the updated scene state before fading out the inline loader
+      readyTimer = window.setTimeout(() => {
+        if (!disposed) onSceneReadyRef.current();
+      }, 0);
+    };
 
     const extraGeos: THREE.BufferGeometry[] = [];
     const extraMats: THREE.Material[] = [];
@@ -1367,18 +1387,22 @@ function LandingPage({
       io.observe(kotak);
 
       canvasHost.appendChild(R.domElement);
+      renderFrame(performance.now());
       setWebglReady(true);
+      notifyReady();
       rafId = requestAnimationFrame(putar);
     } catch (e) {
       console.error(e);
       if (!disposed) {
         setWebglReady(false);
         setWebglFailed(true);
+        notifyReady();
       }
     }
 
     return () => {
       disposed = true;
+      window.clearTimeout(readyTimer);
       cancelAnimationFrame(rafId);
       sceneGoToStepRef.current = () => {};
       ro?.disconnect();
@@ -1753,19 +1777,31 @@ function LandingPage({
 }
 
 export default function App() {
-  const [isDemo, setIsDemo] = useState(false);
+  const [isDemo, setIsDemo] = useState(() => window.location.hash === '#demo');
   const [demoState, setDemoState] = useState<DemoState>(createInitialDemoState);
+  const readySentRef = useRef(false);
+
+  const signalReady = () => {
+    if (readySentRef.current) return;
+    readySentRef.current = true;
+    window.__dapurataReady?.();
+  };
 
   useEffect(() => {
-    if (window.location.hash === '#demo') {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
     const onHashChange = () => {
       setIsDemo(window.location.hash === '#demo');
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    if (!isDemo) return;
+    const timer = window.setTimeout(() => {
+      signalReady();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isDemo]);
 
   const openDemo = () => {
     window.location.hash = '#demo';
@@ -1783,16 +1819,23 @@ export default function App() {
     setDemoState(createInitialDemoState());
   };
 
-  if (isDemo) {
-    return (
-      <DemoPage
-        state={demoState}
-        setState={setDemoState}
-        onReset={resetDemo}
-        onBackToHome={backToHome}
-      />
-    );
-  }
-
-  return <LandingPage onOpenDemo={openDemo} onGoHome={backToHome} />;
+  return (
+    <>
+      {isDemo ? (
+        <DemoPage
+          state={demoState}
+          setState={setDemoState}
+          onReset={resetDemo}
+          onBackToHome={backToHome}
+        />
+      ) : (
+        <LandingPage
+          onOpenDemo={openDemo}
+          onGoHome={backToHome}
+          onSceneReady={signalReady}
+        />
+      )}
+      <BackgroundMusic />
+    </>
+  );
 }

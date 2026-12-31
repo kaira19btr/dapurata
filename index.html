@@ -19,14 +19,254 @@
       name="claude:search"
       content="Halaman web Dapurata, layanan yang membagi satu pesanan makanan besar ke beberapa dapur rumahan. Pengunjung membuka kotak makan 3D, melihat 18 kotak makan terbagi ke tiga dapur, satu dapur gagal cek suhu, lalu diganti. Ada lima gerbang mutu, contoh kartu batch, rapor dapur, dan penghitung pesanan. Warna hijau daun pisang, kuning kunyit, dan hitam. Landing page katering, situs 3D interaktif."
     />
+    <meta name="theme-color" content="#0E1915" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&family=Work+Sans:wght@400;500;600;700&display=swap"
     />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #0E1915;
+      }
+
+      #dapurata-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background-color: #0E1915;
+        color: #FFFDF6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        text-align: center;
+        opacity: 1;
+        transition: opacity 0.34s ease;
+      }
+
+      #dapurata-loader.is-closing {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #dapurata-loader .dl-box {
+        width: 112px;
+        height: 82px;
+        margin-bottom: 18px;
+        overflow: visible;
+      }
+
+      #dapurata-loader .dl-lid {
+        transform-origin: 56px 34px;
+        animation: dl-lid-bob 1.5s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-steam {
+        animation: dl-steam-rise 1.8s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-steam-2 {
+        animation-delay: 0.45s;
+      }
+
+      #dapurata-loader .dl-steam-3 {
+        animation-delay: 0.9s;
+      }
+
+      #dapurata-loader .dl-brand {
+        margin: 0 0 8px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: #FFFDF6;
+      }
+
+      #dapurata-loader .dl-text {
+        margin: 0 0 18px;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #D7E0DA;
+      }
+
+      #dapurata-loader .dl-track {
+        position: relative;
+        width: 168px;
+        height: 4px;
+        border-radius: 999px;
+        background-color: #21342C;
+        overflow: hidden;
+      }
+
+      #dapurata-loader .dl-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 100%;
+        border-radius: 999px;
+        background-color: #F8C828;
+        animation: dl-slide 1.25s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-reload {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 22px;
+        border: 0;
+        border-radius: 10px;
+        background-color: #F8C828;
+        color: #14211C;
+        font: 600 15px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      #dapurata-loader .dl-reload:hover {
+        background-color: #E2B319;
+      }
+
+      #dapurata-loader .dl-reload:focus-visible {
+        outline: 3px solid #FFFDF6;
+        outline-offset: 3px;
+      }
+
+      #dapurata-loader.is-error .dl-track,
+      #dapurata-loader.is-error .dl-steam {
+        display: none;
+      }
+
+      #dapurata-loader.is-error .dl-lid {
+        animation: none;
+        transform: none;
+      }
+
+      #dapurata-loader.is-error .dl-text {
+        color: #FFFDF6;
+        font-weight: 600;
+      }
+
+      #dapurata-loader.is-error .dl-reload {
+        display: inline-flex;
+      }
+
+      @keyframes dl-lid-bob {
+        0%, 100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        45% {
+          transform: translateY(-6px) rotate(-3deg);
+        }
+      }
+
+      @keyframes dl-steam-rise {
+        0% {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        40% {
+          opacity: 0.75;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+      }
+
+      @keyframes dl-slide {
+        0% {
+          transform: translateX(-60px);
+        }
+        100% {
+          transform: translateX(172px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #dapurata-loader {
+          transition: none;
+        }
+        #dapurata-loader .dl-lid,
+        #dapurata-loader .dl-steam,
+        #dapurata-loader .dl-bar {
+          animation: none;
+        }
+        #dapurata-loader .dl-bar {
+          left: 56px;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="dapurata-loader" role="status" aria-live="polite" aria-label="Memuat Dapurata">
+      <svg class="dl-box" viewBox="0 0 112 82" width="112" height="82" aria-hidden="true">
+        <g fill="none" stroke="#F8C828" stroke-width="2.5" stroke-linecap="round">
+          <path class="dl-steam dl-steam-1" d="M38 18c0-4 4-6 4-10" />
+          <path class="dl-steam dl-steam-2" d="M56 16c0-4 4-6 4-10" />
+          <path class="dl-steam dl-steam-3" d="M74 18c0-4 4-6 4-10" />
+        </g>
+        <rect x="14" y="39" width="84" height="33" rx="7" fill="#F2E8D2" />
+        <rect x="14" y="39" width="84" height="6" fill="#DDD0B4" />
+        <g class="dl-lid">
+          <rect x="10" y="25" width="92" height="17" rx="5" fill="#007E5D" />
+          <rect x="44" y="25" width="24" height="22" rx="3" fill="#F8C828" />
+        </g>
+      </svg>
+      <p class="dl-brand">Dapurata</p>
+      <p id="dapurata-loader-text" class="dl-text">Menyiapkan kotak makan...</p>
+      <div class="dl-track" aria-hidden="true">
+        <div class="dl-bar"></div>
+      </div>
+      <button id="dapurata-loader-reload" type="button" class="dl-reload">Muat ulang</button>
+    </div>
+    <script>
+      (function () {
+        var loader = document.getElementById('dapurata-loader');
+        var textEl = document.getElementById('dapurata-loader-text');
+        var reloadBtn = document.getElementById('dapurata-loader-reload');
+        if (!loader) return;
+
+        if (window.location.hash === '#demo' && textEl) {
+          textEl.textContent = 'Menyiapkan demo aplikasi...';
+        }
+
+        if (reloadBtn) {
+          reloadBtn.addEventListener('click', function () {
+            window.location.reload();
+          });
+        }
+
+        var done = false;
+        var reduced =
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var failTimer = window.setTimeout(function () {
+          if (done) return;
+          loader.classList.add('is-error');
+          loader.setAttribute('role', 'alert');
+          loader.setAttribute('aria-label', 'Halaman gagal dimuat');
+          if (textEl) textEl.textContent = 'Halaman gagal dimuat';
+        }, 10000);
+
+        window.__dapurataReady = function () {
+          if (done) return;
+          done = true;
+          window.clearTimeout(failTimer);
+          loader.classList.add('is-closing');
+          window.setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+          }, reduced ? 0 : 360);
+        };
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
