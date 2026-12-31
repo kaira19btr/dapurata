@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Music, VolumeX } from 'lucide-react';
 
+declare global {
+  interface Window {
+    __dapurataMusicManaged?: boolean;
+    __dapurataCancelBootAudio?: () => void;
+  }
+}
+
 const STORAGE_KEY = 'dapurata-music-muted';
 const TARGET_VOLUME = 0.2;
 const FADE_MS = 2000;
+const AUDIO_ELEMENT_ID = 'dapurata-bgm';
 
 function readSavedMuted(): boolean {
   try {
@@ -21,9 +29,13 @@ function writeSavedMuted(muted: boolean): void {
   }
 }
 
+function getSharedAudioElement(): HTMLAudioElement | null {
+  return document.getElementById(AUDIO_ELEMENT_ID) as HTMLAudioElement | null;
+}
+
 /**
- * Single persistent background music player mounted at the root of App
- * so playback never cuts out or restarts across 3D steps, scroll, or Beranda/Demo navigation.
+ * Controls the single persistent <audio id="dapurata-bgm"> element defined in index.html
+ * so music starts immediately during loading and never restarts across 3D steps, scroll, or Demo navigation.
  */
 export default function BackgroundMusic() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -84,7 +96,11 @@ export default function BackgroundMusic() {
       } else {
         try {
           if (audio.volume < TARGET_VOLUME - 0.01) {
-            fadeVolumeTo(audio, TARGET_VOLUME, Math.max(400, FADE_MS * (1 - audio.volume / TARGET_VOLUME)));
+            fadeVolumeTo(
+              audio,
+              TARGET_VOLUME,
+              Math.max(400, FADE_MS * (1 - audio.volume / TARGET_VOLUME)),
+            );
           }
         } catch {
           // ignore
@@ -101,10 +117,30 @@ export default function BackgroundMusic() {
     const savedMuted = readSavedMuted();
     wantsMusicRef.current = !savedMuted;
 
-    const audio = audioRef.current;
-    if (!audio) return;
+    // Adopt the single <audio id="dapurata-bgm"> created in index.html
+    let audio = getSharedAudioElement();
+    if (!audio) {
+      audio = document.createElement('audio');
+      audio.id = AUDIO_ELEMENT_ID;
+      audio.src = '/musik-dapurata.mp3';
+      audio.loop = true;
+      audio.preload = 'auto';
+      document.body.appendChild(audio);
+    }
+    audioRef.current = audio;
 
-    const onPlay = () => setIsPlaying(true);
+    // Take over smoothly from the inline loading script
+    window.__dapurataMusicManaged = true;
+    window.__dapurataCancelBootAudio?.();
+
+    const clearLoaderHint = () => {
+      document.getElementById('dapurata-loader')?.classList.remove('is-audio-blocked');
+    };
+
+    const onPlay = () => {
+      clearLoaderHint();
+      setIsPlaying(true);
+    };
     const onPause = () => setIsPlaying(false);
     audio.addEventListener('play', onPlay);
     audio.addEventListener('pause', onPause);
@@ -113,7 +149,6 @@ export default function BackgroundMusic() {
 
     const attachGestureFallback = () => {
       const onFirstGesture = (ev: Event) => {
-        // Let the music toggle button manage its own state directly
         if (btnRef.current && ev.target instanceof Node && btnRef.current.contains(ev.target)) {
           return;
         }
@@ -121,7 +156,7 @@ export default function BackgroundMusic() {
           cleanupGesture();
           return;
         }
-        void startPlayback(audio.currentTime < 0.1).then((ok) => {
+        void startPlayback(audio!.currentTime < 0.1).then((ok) => {
           if (ok) cleanupGesture();
         });
       };
@@ -139,8 +174,25 @@ export default function BackgroundMusic() {
       };
     };
 
-    if (!savedMuted) {
-      void startPlayback(true).then((ok) => {
+    if (savedMuted) {
+      audio.pause();
+      setIsPlaying(false);
+    } else if (!audio.paused) {
+      // Already started playing during the loading screen — keep playing seamlessly
+      setIsPlaying(true);
+      try {
+        if (audio.volume < TARGET_VOLUME - 0.01) {
+          fadeVolumeTo(
+            audio,
+            TARGET_VOLUME,
+            Math.max(400, FADE_MS * (1 - audio.volume / TARGET_VOLUME)),
+          );
+        }
+      } catch {
+        // ignore read-only volume
+      }
+    } else {
+      void startPlayback(audio.currentTime < 0.1).then((ok) => {
         if (!ok && wantsMusicRef.current) {
           attachGestureFallback();
         }
@@ -149,9 +201,9 @@ export default function BackgroundMusic() {
 
     const onVisibilityChange = () => {
       if (document.hidden) {
-        resumeOnVisibleRef.current = !audio.paused && wantsMusicRef.current;
+        resumeOnVisibleRef.current = !audio!.paused && wantsMusicRef.current;
         stopFade();
-        audio.pause();
+        audio!.pause();
       } else if (resumeOnVisibleRef.current && wantsMusicRef.current) {
         resumeOnVisibleRef.current = false;
         void startPlayback(false);
@@ -163,8 +215,8 @@ export default function BackgroundMusic() {
       stopFade();
       cleanupGesture();
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      audio.removeEventListener('play', onPlay);
-      audio.removeEventListener('pause', onPause);
+      audio!.removeEventListener('play', onPlay);
+      audio!.removeEventListener('pause', onPause);
     };
     // Mount once for lifetime of App
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -173,6 +225,8 @@ export default function BackgroundMusic() {
   const handleToggle = () => {
     const audio = audioRef.current;
     if (!audio) return;
+
+    window.__dapurataCancelBootAudio?.();
 
     if (isPlaying) {
       wantsMusicRef.current = false;
@@ -190,22 +244,19 @@ export default function BackgroundMusic() {
   };
 
   return (
-    <>
-      <audio ref={audioRef} src="/musik-dapurata.mp3" loop preload="auto" />
-      <button
-        ref={btnRef}
-        type="button"
-        className="music-btn"
-        aria-pressed={isPlaying}
-        onClick={handleToggle}
-      >
-        {isPlaying ? (
-          <VolumeX size={18} aria-hidden="true" />
-        ) : (
-          <Music size={18} aria-hidden="true" />
-        )}
-        <span>{isPlaying ? 'Matikan musik' : 'Putar musik'}</span>
-      </button>
-    </>
+    <button
+      ref={btnRef}
+      type="button"
+      className="music-btn"
+      aria-pressed={isPlaying}
+      onClick={handleToggle}
+    >
+      {isPlaying ? (
+        <VolumeX size={18} aria-hidden="true" />
+      ) : (
+        <Music size={18} aria-hidden="true" />
+      )}
+      <span>{isPlaying ? 'Matikan musik' : 'Putar musik'}</span>
+    </button>
   );
 }

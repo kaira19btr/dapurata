@@ -46,8 +46,9 @@
         color: #FFFDF6;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         text-align: center;
+        overflow: hidden;
         opacity: 1;
-        transition: opacity 0.34s ease;
+        transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       #dapurata-loader.is-closing {
@@ -55,64 +56,175 @@
         pointer-events: none;
       }
 
-      #dapurata-loader .dl-box {
-        width: 112px;
-        height: 82px;
-        margin-bottom: 18px;
+      /* Subtle architectural coordinate grid behind the emblem */
+      #dapurata-loader .dl-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(to right, rgba(95, 169, 143, 0.09) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(95, 169, 143, 0.09) 1px, transparent 1px);
+        background-size: 40px 40px;
+        -webkit-mask-image: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 52%, rgba(0, 0, 0, 0) 78%);
+        mask-image: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 52%, rgba(0, 0, 0, 0) 78%);
+      }
+
+      /* Soft golden core aura directly behind the isometric meal box */
+      #dapurata-loader .dl-aura {
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(248, 200, 40, 0.22) 0%, rgba(0, 126, 93, 0.14) 38%, rgba(14, 25, 21, 0) 72%);
+        animation: dl-aura-pulse 3.2s ease-in-out infinite;
+      }
+
+      /* Four delicate framing corners */
+      #dapurata-loader .dl-frame {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 24px;
+        max-width: 100%;
+      }
+
+      #dapurata-loader .dl-emblem-wrap {
+        position: relative;
+        width: min(228px, 62vw);
+        height: min(228px, 62vw);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #dapurata-loader .dl-svg {
+        width: 100%;
+        height: 100%;
         overflow: visible;
+        display: block;
       }
 
-      #dapurata-loader .dl-lid {
-        transform-origin: 56px 34px;
-        animation: dl-lid-bob 1.5s ease-in-out infinite;
+      #dapurata-loader .dl-ring-outer {
+        transform-origin: 120px 120px;
+        animation: dl-spin-cw 22s linear infinite;
       }
 
-      #dapurata-loader .dl-steam {
-        animation: dl-steam-rise 1.8s ease-in-out infinite;
+      #dapurata-loader .dl-ring-mid {
+        transform-origin: 120px 120px;
+        animation: dl-spin-ccw 13s linear infinite;
       }
 
-      #dapurata-loader .dl-steam-2 {
-        animation-delay: 0.45s;
+      #dapurata-loader .dl-ring-inner {
+        transform-origin: 120px 120px;
+        animation: dl-inner-breathe 2.8s ease-in-out infinite;
       }
 
-      #dapurata-loader .dl-steam-3 {
-        animation-delay: 0.9s;
+      #dapurata-loader .dl-orbit-nodes {
+        transform-origin: 120px 120px;
+        animation: dl-spin-cw 9s linear infinite;
+      }
+
+      #dapurata-loader .dl-iso-lid {
+        transform-origin: 120px 112px;
+        animation: dl-lid-float 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+      }
+
+      #dapurata-loader .dl-core-glow {
+        transform-origin: 120px 124px;
+        animation: dl-core-pulse 2.6s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-scan {
+        animation: dl-scan-sweep 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+
+      #dapurata-loader .dl-steam-line {
+        animation: dl-steam-up 2.2s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-steam-b {
+        animation-delay: 0.55s;
+      }
+
+      #dapurata-loader .dl-steam-c {
+        animation-delay: 1.1s;
       }
 
       #dapurata-loader .dl-brand {
-        margin: 0 0 8px;
-        font-size: 24px;
+        margin: 0 0 6px;
+        font-size: clamp(24px, 5vw, 30px);
         font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
+        letter-spacing: 0.04em;
+        line-height: 1.15;
         color: #FFFDF6;
       }
 
       #dapurata-loader .dl-text {
         margin: 0 0 18px;
-        font-size: 15px;
+        font-size: 14px;
+        letter-spacing: 0.015em;
         line-height: 1.5;
-        color: #D7E0DA;
+        color: #B9CCC2;
       }
 
-      #dapurata-loader .dl-track {
+      /* Three-channel progress rail echoing the three partner kitchens */
+      #dapurata-loader .dl-rails {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: min(216px, 68vw);
+      }
+
+      #dapurata-loader .dl-rail {
         position: relative;
-        width: 168px;
+        flex: 1;
         height: 4px;
         border-radius: 999px;
-        background-color: #21342C;
+        background-color: rgba(95, 169, 143, 0.18);
         overflow: hidden;
       }
 
-      #dapurata-loader .dl-bar {
+      #dapurata-loader .dl-rail-fill {
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 56px;
-        height: 100%;
+        inset: 0;
         border-radius: 999px;
+        transform-origin: left center;
+        animation: dl-rail-wave 1.8s ease-in-out infinite;
+      }
+
+      #dapurata-loader .dl-rail-1 .dl-rail-fill {
+        background-color: #007E5D;
+        animation-delay: 0s;
+      }
+
+      #dapurata-loader .dl-rail-2 .dl-rail-fill {
         background-color: #F8C828;
-        animation: dl-slide 1.25s ease-in-out infinite;
+        animation-delay: 0.24s;
+      }
+
+      #dapurata-loader .dl-rail-3 .dl-rail-fill {
+        background-color: #C28852;
+        animation-delay: 0.48s;
+      }
+
+      #dapurata-loader .dl-audio-hint {
+        margin: 16px 0 0;
+        min-height: 20px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #F8C828;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+      }
+
+      #dapurata-loader.is-audio-blocked .dl-audio-hint {
+        opacity: 0.92;
       }
 
       #dapurata-loader .dl-reload {
@@ -120,13 +232,14 @@
         align-items: center;
         justify-content: center;
         min-height: 44px;
-        padding: 10px 22px;
+        padding: 10px 24px;
         border: 0;
         border-radius: 10px;
         background-color: #F8C828;
         color: #14211C;
         font: 600 15px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         cursor: pointer;
+        transition: background-color 0.16s ease;
       }
 
       #dapurata-loader .dl-reload:hover {
@@ -138,18 +251,35 @@
         outline-offset: 3px;
       }
 
-      #dapurata-loader.is-error .dl-track,
-      #dapurata-loader.is-error .dl-steam {
+      #dapurata-loader.is-error .dl-rails,
+      #dapurata-loader.is-error .dl-scan,
+      #dapurata-loader.is-error .dl-steam-line,
+      #dapurata-loader.is-error .dl-orbit-nodes,
+      #dapurata-loader.is-error .dl-audio-hint {
         display: none;
       }
 
-      #dapurata-loader.is-error .dl-lid {
+      #dapurata-loader.is-error .dl-ring-outer,
+      #dapurata-loader.is-error .dl-ring-mid,
+      #dapurata-loader.is-error .dl-ring-inner,
+      #dapurata-loader.is-error .dl-iso-lid,
+      #dapurata-loader.is-error .dl-core-glow,
+      #dapurata-loader.is-error .dl-aura {
         animation: none;
-        transform: none;
+      }
+
+      #dapurata-loader.is-error .dl-ring-mid circle,
+      #dapurata-loader.is-error .dl-ring-inner circle {
+        stroke: #B3261E;
+      }
+
+      #dapurata-loader.is-error .dl-aura {
+        background: radial-gradient(circle, rgba(179, 38, 30, 0.24) 0%, rgba(14, 25, 21, 0) 70%);
       }
 
       #dapurata-loader.is-error .dl-text {
         color: #FFFDF6;
+        font-size: 15px;
         font-weight: 600;
       }
 
@@ -157,83 +287,287 @@
         display: inline-flex;
       }
 
-      @keyframes dl-lid-bob {
-        0%, 100% {
-          transform: translateY(0px) rotate(0deg);
-        }
-        45% {
-          transform: translateY(-6px) rotate(-3deg);
-        }
+      @keyframes dl-spin-cw {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
       }
 
-      @keyframes dl-steam-rise {
-        0% {
-          opacity: 0;
-          transform: translateY(6px);
-        }
-        40% {
-          opacity: 0.75;
-        }
-        100% {
-          opacity: 0;
-          transform: translateY(-10px);
-        }
+      @keyframes dl-spin-ccw {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
       }
 
-      @keyframes dl-slide {
-        0% {
-          transform: translateX(-60px);
-        }
-        100% {
-          transform: translateX(172px);
-        }
+      @keyframes dl-aura-pulse {
+        0%, 100% { transform: scale(0.94); opacity: 0.72; }
+        50% { transform: scale(1.06); opacity: 1; }
+      }
+
+      @keyframes dl-inner-breathe {
+        0%, 100% { transform: scale(0.97); opacity: 0.65; }
+        50% { transform: scale(1.02); opacity: 1; }
+      }
+
+      @keyframes dl-lid-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-14px); }
+      }
+
+      @keyframes dl-core-pulse {
+        0%, 100% { opacity: 0.25; transform: scale(0.92); }
+        50% { opacity: 0.82; transform: scale(1.06); }
+      }
+
+      @keyframes dl-scan-sweep {
+        0% { transform: translateY(-54px); opacity: 0; }
+        18% { opacity: 0.92; }
+        82% { opacity: 0.92; }
+        100% { transform: translateY(56px); opacity: 0; }
+      }
+
+      @keyframes dl-steam-up {
+        0% { opacity: 0; transform: translateY(6px); }
+        42% { opacity: 0.85; }
+        100% { opacity: 0; transform: translateY(-14px); }
+      }
+
+      @keyframes dl-rail-wave {
+        0% { transform: scaleX(0.18); opacity: 0.45; }
+        48% { transform: scaleX(1); opacity: 1; }
+        100% { transform: scaleX(0.18); opacity: 0.45; }
       }
 
       @media (prefers-reduced-motion: reduce) {
         #dapurata-loader {
           transition: none;
         }
-        #dapurata-loader .dl-lid,
-        #dapurata-loader .dl-steam,
-        #dapurata-loader .dl-bar {
+        #dapurata-loader .dl-aura,
+        #dapurata-loader .dl-ring-outer,
+        #dapurata-loader .dl-ring-mid,
+        #dapurata-loader .dl-ring-inner,
+        #dapurata-loader .dl-orbit-nodes,
+        #dapurata-loader .dl-iso-lid,
+        #dapurata-loader .dl-core-glow,
+        #dapurata-loader .dl-scan,
+        #dapurata-loader .dl-steam-line,
+        #dapurata-loader .dl-rail-fill {
           animation: none;
         }
-        #dapurata-loader .dl-bar {
-          left: 56px;
+        #dapurata-loader .dl-scan {
+          opacity: 0;
+        }
+        #dapurata-loader .dl-rail-fill {
+          transform: scaleX(0.7);
         }
       }
     </style>
   </head>
   <body>
+    <audio id="dapurata-bgm" src="/musik-dapurata.mp3" loop preload="auto"></audio>
     <div id="dapurata-loader" role="status" aria-live="polite" aria-label="Memuat Dapurata">
-      <svg class="dl-box" viewBox="0 0 112 82" width="112" height="82" aria-hidden="true">
-        <g fill="none" stroke="#F8C828" stroke-width="2.5" stroke-linecap="round">
-          <path class="dl-steam dl-steam-1" d="M38 18c0-4 4-6 4-10" />
-          <path class="dl-steam dl-steam-2" d="M56 16c0-4 4-6 4-10" />
-          <path class="dl-steam dl-steam-3" d="M74 18c0-4 4-6 4-10" />
-        </g>
-        <rect x="14" y="39" width="84" height="33" rx="7" fill="#F2E8D2" />
-        <rect x="14" y="39" width="84" height="6" fill="#DDD0B4" />
-        <g class="dl-lid">
-          <rect x="10" y="25" width="92" height="17" rx="5" fill="#007E5D" />
-          <rect x="44" y="25" width="24" height="22" rx="3" fill="#F8C828" />
-        </g>
-      </svg>
-      <p class="dl-brand">Dapurata</p>
-      <p id="dapurata-loader-text" class="dl-text">Menyiapkan kotak makan...</p>
-      <div class="dl-track" aria-hidden="true">
-        <div class="dl-bar"></div>
+      <div class="dl-grid" aria-hidden="true"></div>
+      <div class="dl-aura" aria-hidden="true"></div>
+      <div class="dl-frame">
+        <div class="dl-emblem-wrap" aria-hidden="true">
+          <svg class="dl-svg" viewBox="0 0 240 240" width="240" height="240">
+            <defs>
+              <linearGradient id="dl-scan-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F8C828" stop-opacity="0" />
+                <stop offset="72%" stop-color="#F8C828" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#F8C828" stop-opacity="0.65" />
+              </linearGradient>
+              <clipPath id="dl-box-clip">
+                <circle cx="120" cy="120" r="64" />
+              </clipPath>
+            </defs>
+
+            <!-- Outer orbital reticle -->
+            <g class="dl-ring-outer">
+              <circle
+                cx="120"
+                cy="120"
+                r="106"
+                fill="none"
+                stroke="#5FA98F"
+                stroke-width="1"
+                stroke-opacity="0.4"
+                stroke-dasharray="4 10"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="98"
+                fill="none"
+                stroke="#007E5D"
+                stroke-width="1.5"
+                stroke-opacity="0.55"
+                stroke-dasharray="42 20 18 32 54 22"
+              />
+              <g stroke="#F8C828" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="round">
+                <line x1="120" y1="10" x2="120" y2="18" />
+                <line x1="230" y1="120" x2="222" y2="120" />
+                <line x1="120" y1="230" x2="120" y2="222" />
+                <line x1="10" y1="120" x2="18" y2="120" />
+              </g>
+            </g>
+
+            <!-- Middle 3-kitchen segmented ring -->
+            <g class="dl-ring-mid">
+              <circle
+                cx="120"
+                cy="120"
+                r="85"
+                fill="none"
+                stroke="#007E5D"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-dasharray="145 389"
+                stroke-dashoffset="0"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="85"
+                fill="none"
+                stroke="#F8C828"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-dasharray="128 406"
+                stroke-dashoffset="-178"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="85"
+                fill="none"
+                stroke="#C28852"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-dasharray="116 418"
+                stroke-dashoffset="-340"
+              />
+            </g>
+
+            <!-- Orbiting 3-kitchen signal dots -->
+            <g class="dl-orbit-nodes">
+              <circle cx="120" cy="35" r="3.5" fill="#007E5D" stroke="#FFFDF6" stroke-width="1" />
+              <circle cx="193.6" cy="162.5" r="3.5" fill="#F8C828" stroke="#14211C" stroke-width="1" />
+              <circle cx="46.4" cy="162.5" r="3.5" fill="#C28852" stroke="#FFFDF6" stroke-width="1" />
+            </g>
+
+            <!-- Inner precision halo + crosshair brackets -->
+            <g class="dl-ring-inner">
+              <circle
+                cx="120"
+                cy="120"
+                r="69"
+                fill="rgba(0, 63, 47, 0.24)"
+                stroke="#F8C828"
+                stroke-width="1"
+                stroke-opacity="0.48"
+              />
+            </g>
+            <g fill="none" stroke="#F8C828" stroke-width="1.6" stroke-opacity="0.72" stroke-linecap="round">
+              <path d="M72 86V76h10" />
+              <path d="M168 86V76h-10" />
+              <path d="M72 154v10h10" />
+              <path d="M168 154v10h-10" />
+            </g>
+
+            <!-- Isometric Dapurata nasi kotak -->
+            <g>
+              <!-- Floor contact shadow -->
+              <polygon
+                points="120,164 166,141 120,119 74,141"
+                fill="#07100D"
+                opacity="0.58"
+              />
+
+              <!-- Cream box base -->
+              <polygon points="82,126 120,145 120,161 82,142" fill="#EDE1C6" />
+              <polygon points="158,126 120,145 120,161 158,142" fill="#CBB893" />
+              <polygon points="120,107 158,126 120,145 82,126" fill="#2A2018" />
+
+              <!-- Subtle warm golden compartment preview -->
+              <polygon points="120,113 148,127 120,140 92,127" fill="#3D2E22" />
+              <ellipse cx="109" cy="127" rx="10" ry="6" fill="#F8F4EA" opacity="0.92" />
+              <ellipse cx="130" cy="124" rx="9" ry="5" fill="#7D421C" opacity="0.95" />
+              <ellipse cx="129" cy="133" rx="6" ry="3.5" fill="#D59A38" opacity="0.9" />
+              <ellipse cx="118" cy="135" rx="5.5" ry="3" fill="#4E9454" opacity="0.9" />
+
+              <!-- Warm core glow rising from opened box -->
+              <ellipse
+                class="dl-core-glow"
+                cx="120"
+                cy="124"
+                rx="30"
+                ry="14"
+                fill="#F8C828"
+                opacity="0.45"
+              />
+
+              <!-- Delicate geometric steam wisps -->
+              <g fill="none" stroke="#FFFDF6" stroke-width="1.6" stroke-linecap="round">
+                <path class="dl-steam-line dl-steam-a" d="M106 116c-2-5 3-8 1-14" />
+                <path class="dl-steam-line dl-steam-b" d="M120 112c-2-6 3-9 1-16" />
+                <path class="dl-steam-line dl-steam-c" d="M134 116c-2-5 3-8 1-14" />
+              </g>
+
+              <!-- Floating isometric emerald lid with kunyit band -->
+              <g class="dl-iso-lid">
+                <polygon points="80,114 120,134 120,142 80,122" fill="#007E5D" />
+                <polygon points="160,114 120,134 120,142 160,122" fill="#005B43" />
+                <polygon
+                  points="120,94 160,114 120,134 80,114"
+                  fill="#0B936E"
+                  stroke="#5FA98F"
+                  stroke-width="0.8"
+                  stroke-opacity="0.7"
+                />
+                <!-- Kunyit center strap -->
+                <polygon points="111,98.5 129,107.5 109,128.5 91,119.5" fill="#F8C828" />
+                <polygon points="91,119.5 109,128.5 109,136.5 91,127.5" fill="#D4A610" />
+                <!-- Minimalist center seal line -->
+                <polygon points="115,109 125,114 119,120 109,115" fill="#14211C" opacity="0.2" />
+              </g>
+            </g>
+
+            <!-- Golden thermal scan sweep clipped inside inner ring -->
+            <g clip-path="url(#dl-box-clip)">
+              <g class="dl-scan">
+                <rect x="52" y="96" width="136" height="24" fill="url(#dl-scan-grad)" />
+                <line x1="52" y1="120" x2="188" y2="120" stroke="#F8C828" stroke-width="1.5" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <p class="dl-brand">Dapurata</p>
+        <p id="dapurata-loader-text" class="dl-text">Menyiapkan kotak makan...</p>
+
+        <div class="dl-rails" aria-hidden="true">
+          <div class="dl-rail dl-rail-1"><div class="dl-rail-fill"></div></div>
+          <div class="dl-rail dl-rail-2"><div class="dl-rail-fill"></div></div>
+          <div class="dl-rail dl-rail-3"><div class="dl-rail-fill"></div></div>
+        </div>
+
+        <p id="dapurata-audio-hint" class="dl-audio-hint">
+          Ketuk di mana saja untuk menyalakan musik
+        </p>
+
+        <button id="dapurata-loader-reload" type="button" class="dl-reload">Muat ulang</button>
       </div>
-      <button id="dapurata-loader-reload" type="button" class="dl-reload">Muat ulang</button>
     </div>
     <script>
       (function () {
         var loader = document.getElementById('dapurata-loader');
         var textEl = document.getElementById('dapurata-loader-text');
         var reloadBtn = document.getElementById('dapurata-loader-reload');
-        if (!loader) return;
+        var audio = document.getElementById('dapurata-bgm');
+        var STORAGE_KEY = 'dapurata-music-muted';
+        var TARGET_VOLUME = 0.2;
+        var FADE_MS = 2000;
 
-        if (window.location.hash === '#demo' && textEl) {
+        if (loader && window.location.hash === '#demo' && textEl) {
           textEl.textContent = 'Menyiapkan demo aplikasi...';
         }
 
@@ -243,6 +577,120 @@
           });
         }
 
+        // Start background music immediately during loading (unless user previously muted it)
+        var muted = false;
+        try {
+          muted = window.localStorage.getItem(STORAGE_KEY) === '1';
+        } catch (e) {
+          muted = false;
+        }
+
+        var fadeRaf = 0;
+        var stopFade = function () {
+          if (fadeRaf) {
+            window.cancelAnimationFrame(fadeRaf);
+            fadeRaf = 0;
+          }
+        };
+
+        var fadeTo = function (target, ms) {
+          if (!audio) return;
+          stopFade();
+          var startVol = 0;
+          try {
+            startVol = Math.max(0, Math.min(1, audio.volume));
+          } catch (e) {
+            return;
+          }
+          var startTime = window.performance && performance.now ? performance.now() : Date.now();
+          var step = function (now) {
+            var elapsed = (now || Date.now()) - startTime;
+            var p = Math.min(1, elapsed / ms);
+            var eased = 1 - Math.pow(1 - p, 2);
+            try {
+              audio.volume = startVol + (target - startVol) * eased;
+            } catch (e) {
+              fadeRaf = 0;
+              return;
+            }
+            if (p < 1 && !audio.paused) {
+              fadeRaf = window.requestAnimationFrame(step);
+            } else {
+              fadeRaf = 0;
+            }
+          };
+          fadeRaf = window.requestAnimationFrame(step);
+        };
+
+        var gestureEvents = ['pointerdown', 'click', 'touchstart', 'keydown'];
+        var removeBootGesture = function () {
+          for (var i = 0; i < gestureEvents.length; i++) {
+            window.removeEventListener(gestureEvents[i], onBootGesture);
+          }
+        };
+
+        var onBootGesture = function (ev) {
+          if (!audio || window.__dapurataMusicManaged) {
+            removeBootGesture();
+            return;
+          }
+          try {
+            if (window.localStorage.getItem(STORAGE_KEY) === '1') {
+              removeBootGesture();
+              return;
+            }
+          } catch (e) {
+            // ignore
+          }
+          if (ev && ev.target && ev.target.closest && ev.target.closest('.music-btn')) {
+            return;
+          }
+          var p = audio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              if (loader) loader.classList.remove('is-audio-blocked');
+              fadeTo(TARGET_VOLUME, FADE_MS);
+              removeBootGesture();
+            }).catch(function () {
+              // wait for next gesture
+            });
+          }
+        };
+
+        window.__dapurataCancelBootAudio = function () {
+          stopFade();
+          removeBootGesture();
+          if (loader && audio && !audio.paused) {
+            loader.classList.remove('is-audio-blocked');
+          }
+        };
+
+        if (audio && !muted) {
+          try {
+            audio.volume = 0;
+          } catch (e) {
+            // iOS read-only volume
+          }
+          var playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(function () {
+                if (loader) loader.classList.remove('is-audio-blocked');
+                fadeTo(TARGET_VOLUME, FADE_MS);
+              })
+              .catch(function () {
+                if (loader && !loader.classList.contains('is-error')) {
+                  loader.classList.add('is-audio-blocked');
+                }
+                for (var i = 0; i < gestureEvents.length; i++) {
+                  window.addEventListener(gestureEvents[i], onBootGesture, { passive: true });
+                }
+              });
+          }
+        }
+
+        if (!loader) return;
+
         var done = false;
         var reduced =
           window.matchMedia &&
@@ -251,6 +699,7 @@
         var failTimer = window.setTimeout(function () {
           if (done) return;
           loader.classList.add('is-error');
+          loader.classList.remove('is-audio-blocked');
           loader.setAttribute('role', 'alert');
           loader.setAttribute('aria-label', 'Halaman gagal dimuat');
           if (textEl) textEl.textContent = 'Halaman gagal dimuat';
@@ -261,9 +710,10 @@
           done = true;
           window.clearTimeout(failTimer);
           loader.classList.add('is-closing');
+          loader.classList.remove('is-audio-blocked');
           window.setTimeout(function () {
             if (loader.parentNode) loader.parentNode.removeChild(loader);
-          }, reduced ? 0 : 360);
+          }, reduced ? 0 : 420);
         };
       })();
     </script>
