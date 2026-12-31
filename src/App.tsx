@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import DemoPage from './demo/DemoPage';
-import { createInitialDemoState, DemoState } from './demo/model';
+import { createInitialDemoState, DemoState, Role, ROLE_LIST } from './demo/model';
 import {
   buildFoodThermometer,
   buildNasiKotak,
@@ -10,7 +10,26 @@ import {
   FoodAssets,
 } from './scene/nasiKotak';
 import { StorySoundEngine } from './scene/sound';
-import BackgroundMusic from './components/BackgroundMusic';
+import {
+  SpeakerButton,
+  UnifiedAudioProvider,
+  useUnifiedAudio,
+} from './components/UnifiedAudio';
+import {
+  SparkleLayer,
+  TransitionProvider,
+  usePageTransition,
+} from './components/TransitionSystem';
+import { RoleIcon } from './components/RoleIcon';
+import ContactSection from './components/ContactSection';
+
+const NAV_SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'mutu', label: 'Cek mutu' },
+  { id: 'jejak', label: 'Jejak kotak' },
+  { id: 'rapor', label: 'Rapor Dapur' },
+  { id: 'hitung', label: 'Hitung pesanan' },
+  { id: 'kontak', label: 'Kontak' },
+];
 
 declare global {
   interface Window {
@@ -155,14 +174,19 @@ function LandingPage({
   onGoHome,
   onSceneReady,
 }: {
-  onOpenDemo: () => void;
+  onOpenDemo: (role?: Role) => void;
   onGoHome: () => void;
   onSceneReady: () => void;
 }) {
+  const { soundEnabled } = useUnifiedAudio();
   const [langkah, setLangkah] = useState(0);
-  const [muted, setMuted] = useState(false);
   const [webglReady, setWebglReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  const [activeNav, setActiveNav] = useState<string>('mutu');
+  const [demoMenuOpen, setDemoMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const demoDropRef = useRef<HTMLDivElement | null>(null);
 
   const [jenis, setJenis] = useState<Jenis>('rutin');
   const [porsi, setPorsi] = useState(180);
@@ -181,12 +205,67 @@ function LandingPage({
   useEffect(() => {
     const engine = new StorySoundEngine();
     soundRef.current = engine;
+    engine.setMuted(!soundEnabled);
     reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
     return () => {
       engine.dispose();
       soundRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    soundRef.current?.setMuted(!soundEnabled);
+  }, [soundEnabled]);
+
+  // Track visible landing section for #F8C828 active nav underline
+  useEffect(() => {
+    const els = NAV_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (els.length === 0) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveNav(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+
+  // Close desktop dropdown & mobile drawer on outside click / Escape
+  useEffect(() => {
+    if (!demoMenuOpen && !mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDemoMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onOutside = (e: MouseEvent) => {
+      if (
+        demoMenuOpen &&
+        demoDropRef.current &&
+        e.target instanceof Node &&
+        !demoDropRef.current.contains(e.target)
+      ) {
+        setDemoMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onOutside);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onOutside);
+    };
+  }, [demoMenuOpen, mobileMenuOpen]);
 
   const setStep = (n: number) => {
     const prev = stepRef.current;
@@ -197,11 +276,6 @@ function LandingPage({
     sceneGoToStepRef.current(next);
   };
   setStepRef.current = setStep;
-
-  const toggleMute = () => {
-    const nextMuted = soundRef.current ? soundRef.current.toggleMute() : !muted;
-    setMuted(nextMuted);
-  };
 
   useEffect(() => {
     const kotak = layarRef.current;
@@ -1456,21 +1530,135 @@ function LandingPage({
               <span>Dapurata</span>
             </button>
           </b>
-          <a href="#mutu">Cek mutu</a>
-          <a href="#jejak">Jejak kotak</a>
-          <a href="#rapor">Rapor Dapur</a>
-          <a href="#hitung">Hitung pesanan</a>
-          <a
-            href="#demo"
-            className="demo-cta"
-            onClick={(e) => {
-              e.preventDefault();
-              onOpenDemo();
-            }}
-          >
-            Demo aplikasi
-          </a>
+          <nav className="nav-links" aria-label="Navigasi utama">
+            {NAV_SECTIONS.map((s) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                className={activeNav === s.id ? 'nav-link is-active' : 'nav-link'}
+                onClick={() => setActiveNav(s.id)}
+              >
+                {s.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <SpeakerButton variant="hero" />
+
+            <div className="demo-drop" ref={demoDropRef}>
+              <button
+                type="button"
+                className="demo-cta"
+                aria-expanded={demoMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setDemoMenuOpen((o) => !o)}
+              >
+                <span>Demo aplikasi</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+
+              {demoMenuOpen && (
+                <div className="demo-drop-panel" role="menu" aria-label="Pilih peran demo">
+                  {ROLE_LIST.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      role="menuitem"
+                      className="demo-drop-item"
+                      data-no-sparkle="true"
+                      onClick={() => {
+                        setDemoMenuOpen(false);
+                        onOpenDemo(r.id);
+                      }}
+                    >
+                      <span className="demo-drop-icon">
+                        <RoleIcon role={r.id} size={18} />
+                      </span>
+                      <span className="demo-drop-text">
+                        <strong>{r.label}</strong>
+                        <span>{r.desc}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              onClick={() => setMobileMenuOpen((o) => !o)}
+            >
+              {mobileMenuOpen ? (
+                <X size={22} aria-hidden="true" />
+              ) : (
+                <Menu size={22} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </header>
+
+        {mobileMenuOpen && (
+          <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu Dapurata">
+            <div className="mobile-drawer-head">
+              <strong>Menu</strong>
+              <button
+                type="button"
+                className="mobile-drawer-close"
+                aria-label="Tutup menu"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mobile-drawer-section">
+              <span className="mobile-drawer-label">Bagian halaman</span>
+              <nav className="mobile-drawer-links">
+                {NAV_SECTIONS.map((s) => (
+                  <a
+                    key={s.id}
+                    href={`#${s.id}`}
+                    className={activeNav === s.id ? 'is-active' : undefined}
+                    onClick={() => {
+                      setActiveNav(s.id);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    {s.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div className="mobile-drawer-section">
+              <span className="mobile-drawer-label">Demo aplikasi</span>
+              <div className="mobile-drawer-roles">
+                {ROLE_LIST.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="demo-drop-item"
+                    data-no-sparkle="true"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenDemo(r.id);
+                    }}
+                  >
+                    <span className="demo-drop-icon">
+                      <RoleIcon role={r.id} size={18} />
+                    </span>
+                    <span className="demo-drop-text">
+                      <strong>{r.label}</strong>
+                      <span>{r.desc}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         <section id="cerita">
           <h1>Satu pesanan besar, banyak dapur warga</h1>
           <div
@@ -1535,16 +1723,6 @@ function LandingPage({
             </div>
             <div className="hero-meta-row">
               <p className="kecil">Satu kotak mewakili sekitar 10 porsi.</p>
-              <button
-                type="button"
-                className="sound-btn"
-                aria-pressed={!muted}
-                aria-label={muted ? 'Nyalakan efek suara' : 'Matikan efek suara'}
-                onClick={toggleMute}
-              >
-                {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-                <span>{muted ? 'Suara mati' : 'Suara aktif'}</span>
-              </button>
             </div>
           </div>
         </section>
@@ -1608,7 +1786,7 @@ function LandingPage({
           <div className="kartu">
             <span className="kecil">Contoh kartu batch P014-A</span>
             <h3>Dimasak oleh Dapur Ani</h3>
-            <div className="batas">Makan sebelum 18.40</div>
+            <div className="batas">Makan sebelum 18.45</div>
             <dl>
               <div>
                 <dt>Menu</dt>
@@ -1628,7 +1806,7 @@ function LandingPage({
               </div>
               <div>
                 <dt>Diterima</dt>
-                <dd>16.40</dd>
+                <dd>16.45</dd>
               </div>
             </dl>
           </div>
@@ -1644,7 +1822,7 @@ function LandingPage({
               maksimal 70% dari kapasitasnya supaya masakan tetap terjaga.
             </p>
             <div className="naik">
-              <b>94</b>
+              <b>93</b>
               <span>
                 Contoh rapor Dapur Ani,
                 <br />
@@ -1765,6 +1943,7 @@ function LandingPage({
           Prototipe untuk lomba, belum menerima pesanan. Harga adalah asumsi yang masih diuji.
         </p>
       </section>
+      <ContactSection />
       <footer>
         <strong>Dapurata</strong>
         <span>Kota Yogyakarta dan Sleman</span>
@@ -1776,7 +1955,8 @@ function LandingPage({
   );
 }
 
-export default function App() {
+function AppShell() {
+  const { runTransition } = usePageTransition();
   const [isDemo, setIsDemo] = useState(() => window.location.hash === '#demo');
   const [demoState, setDemoState] = useState<DemoState>(createInitialDemoState);
   const readySentRef = useRef(false);
@@ -1803,16 +1983,25 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [isDemo]);
 
-  const openDemo = () => {
-    window.location.hash = '#demo';
-    setIsDemo(true);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  const openDemo = (role: Role = 'takmir') => {
+    runTransition(role, 900, () => {
+      window.location.hash = '#demo';
+      setDemoState((prev) => ({ ...prev, role }));
+      setIsDemo(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
   };
 
   const backToHome = () => {
-    history.replaceState(null, '', window.location.pathname + window.location.search);
-    setIsDemo(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!isDemo) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    runTransition('beranda', 900, () => {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      setIsDemo(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
   };
 
   const resetDemo = () => {
@@ -1835,7 +2024,17 @@ export default function App() {
           onSceneReady={signalReady}
         />
       )}
-      <BackgroundMusic />
+      <SparkleLayer />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <UnifiedAudioProvider>
+      <TransitionProvider>
+        <AppShell />
+      </TransitionProvider>
+    </UnifiedAudioProvider>
   );
 }

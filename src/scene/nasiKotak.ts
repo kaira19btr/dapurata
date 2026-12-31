@@ -1371,7 +1371,7 @@ export function buildNasiKotak(
     lblCtx.fillRect(36, 238, 488, 62);
     lblCtx.fillStyle = '#F8C828';
     lblCtx.font = '700 28px system-ui, sans-serif';
-    lblCtx.fillText('Makan sebelum 18.40', 60, 279);
+    lblCtx.fillText('Makan sebelum 18.45', 60, 279);
 
     const labelTex = new THREE.CanvasTexture(lblC);
     labelTex.colorSpace = THREE.SRGBColorSpace;

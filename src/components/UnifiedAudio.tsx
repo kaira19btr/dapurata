@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Music, VolumeX } from 'lucide-react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -33,91 +33,115 @@ function getSharedAudioElement(): HTMLAudioElement | null {
   return document.getElementById(AUDIO_ELEMENT_ID) as HTMLAudioElement | null;
 }
 
+interface UnifiedAudioContextValue {
+  /** True when user intends sound/music on (synced to both music & 3D SFX). */
+  soundEnabled: boolean;
+  /** True when background music is actively playing right now. */
+  isPlaying: boolean;
+  toggleSound: () => void;
+}
+
+const UnifiedAudioContext = createContext<UnifiedAudioContextValue>({
+  soundEnabled: true,
+  isPlaying: false,
+  toggleSound: () => {},
+});
+
+export function useUnifiedAudio(): UnifiedAudioContextValue {
+  return useContext(UnifiedAudioContext);
+}
+
 /**
- * Controls the single persistent <audio id="dapurata-bgm"> element defined in index.html
- * so music starts immediately during loading and never restarts across 3D steps, scroll, or Demo navigation.
+ * Preserves the exact single <audio id="dapurata-bgm"> element and playback behavior
+ * while unifying background music and 3D SFX controls into one header speaker button.
  */
-export default function BackgroundMusic() {
+export function UnifiedAudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const btnRef = useRef<HTMLButtonElement | null>(null);
   const fadeRafRef = useRef<number>(0);
   const wantsMusicRef = useRef<boolean>(true);
   const resumeOnVisibleRef = useRef<boolean>(false);
 
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => !readSavedMuted());
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const stopFade = () => {
+  const stopFade = useCallback(() => {
     if (fadeRafRef.current) {
       cancelAnimationFrame(fadeRafRef.current);
       fadeRafRef.current = 0;
     }
-  };
+  }, []);
 
-  const fadeVolumeTo = (audio: HTMLAudioElement, target: number, durationMs: number) => {
-    stopFade();
-    const startVol = Math.max(0, Math.min(1, audio.volume));
-    const startTime = performance.now();
+  const fadeVolumeTo = useCallback(
+    (audio: HTMLAudioElement, target: number, durationMs: number) => {
+      stopFade();
+      const startVol = Math.max(0, Math.min(1, audio.volume));
+      const startTime = performance.now();
 
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - startTime) / durationMs);
-      const eased = 1 - Math.pow(1 - progress, 2);
-      try {
-        audio.volume = startVol + (target - startVol) * eased;
-      } catch {
-        // Ignore read-only volume (e.g. iOS Safari)
-      }
-      if (progress < 1 && !audio.paused && wantsMusicRef.current) {
-        fadeRafRef.current = requestAnimationFrame(step);
-      } else {
-        fadeRafRef.current = 0;
-      }
-    };
-
-    fadeRafRef.current = requestAnimationFrame(step);
-  };
-
-  const startPlayback = async (withFadeFromZero: boolean): Promise<boolean> => {
-    const audio = audioRef.current;
-    if (!audio || !wantsMusicRef.current || document.hidden) return false;
-
-    if (withFadeFromZero) {
-      try {
-        audio.volume = 0;
-      } catch {
-        // ignore read-only volume
-      }
-    }
-
-    try {
-      await audio.play();
-      setIsPlaying(true);
-      if (withFadeFromZero) {
-        fadeVolumeTo(audio, TARGET_VOLUME, FADE_MS);
-      } else {
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 2);
         try {
-          if (audio.volume < TARGET_VOLUME - 0.01) {
-            fadeVolumeTo(
-              audio,
-              TARGET_VOLUME,
-              Math.max(400, FADE_MS * (1 - audio.volume / TARGET_VOLUME)),
-            );
-          }
+          audio.volume = startVol + (target - startVol) * eased;
         } catch {
-          // ignore
+          // ignore read-only volume (e.g. iOS Safari)
+        }
+        if (progress < 1 && !audio.paused && wantsMusicRef.current) {
+          fadeRafRef.current = requestAnimationFrame(step);
+        } else {
+          fadeRafRef.current = 0;
+        }
+      };
+
+      fadeRafRef.current = requestAnimationFrame(step);
+    },
+    [stopFade],
+  );
+
+  const startPlayback = useCallback(
+    async (withFadeFromZero: boolean): Promise<boolean> => {
+      const audio = audioRef.current;
+      if (!audio || !wantsMusicRef.current || document.hidden) return false;
+
+      if (withFadeFromZero) {
+        try {
+          audio.volume = 0;
+        } catch {
+          // ignore read-only volume
         }
       }
-      return true;
-    } catch {
-      setIsPlaying(false);
-      return false;
-    }
-  };
+
+      try {
+        await audio.play();
+        setIsPlaying(true);
+        if (withFadeFromZero) {
+          fadeVolumeTo(audio, TARGET_VOLUME, FADE_MS);
+        } else {
+          try {
+            if (audio.volume < TARGET_VOLUME - 0.01) {
+              fadeVolumeTo(
+                audio,
+                TARGET_VOLUME,
+                Math.max(400, FADE_MS * (1 - audio.volume / TARGET_VOLUME)),
+              );
+            }
+          } catch {
+            // ignore
+          }
+        }
+        return true;
+      } catch {
+        setIsPlaying(false);
+        return false;
+      }
+    },
+    [fadeVolumeTo],
+  );
 
   useEffect(() => {
     const savedMuted = readSavedMuted();
     wantsMusicRef.current = !savedMuted;
+    setSoundEnabled(!savedMuted);
 
-    // Adopt the single <audio id="dapurata-bgm"> created in index.html
     let audio = getSharedAudioElement();
     if (!audio) {
       audio = document.createElement('audio');
@@ -129,7 +153,6 @@ export default function BackgroundMusic() {
     }
     audioRef.current = audio;
 
-    // Take over smoothly from the inline loading script
     window.__dapurataMusicManaged = true;
     window.__dapurataCancelBootAudio?.();
 
@@ -149,7 +172,10 @@ export default function BackgroundMusic() {
 
     const attachGestureFallback = () => {
       const onFirstGesture = (ev: Event) => {
-        if (btnRef.current && ev.target instanceof Node && btnRef.current.contains(ev.target)) {
+        if (
+          ev.target instanceof Element &&
+          (ev.target.closest('.speaker-btn') || ev.target.closest('.music-btn'))
+        ) {
           return;
         }
         if (!wantsMusicRef.current || document.hidden) {
@@ -178,7 +204,7 @@ export default function BackgroundMusic() {
       audio.pause();
       setIsPlaying(false);
     } else if (!audio.paused) {
-      // Already started playing during the loading screen — keep playing seamlessly
+      clearLoaderHint();
       setIsPlaying(true);
       try {
         if (audio.volume < TARGET_VOLUME - 0.01) {
@@ -218,45 +244,56 @@ export default function BackgroundMusic() {
       audio!.removeEventListener('play', onPlay);
       audio!.removeEventListener('pause', onPause);
     };
-    // Mount once for lifetime of App
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fadeVolumeTo, startPlayback, stopFade]);
 
-  const handleToggle = () => {
+  const toggleSound = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio) return;
-
     window.__dapurataCancelBootAudio?.();
 
-    if (isPlaying) {
-      wantsMusicRef.current = false;
+    const nextEnabled = !wantsMusicRef.current;
+    wantsMusicRef.current = nextEnabled;
+    setSoundEnabled(nextEnabled);
+    writeSavedMuted(!nextEnabled);
+
+    if (!audio) return;
+
+    if (!nextEnabled) {
       resumeOnVisibleRef.current = false;
-      writeSavedMuted(true);
       stopFade();
       audio.pause();
       setIsPlaying(false);
     } else {
-      wantsMusicRef.current = true;
-      writeSavedMuted(false);
       const fromStart = audio.currentTime < 0.1;
       void startPlayback(fromStart);
     }
-  };
+  }, [startPlayback, stopFade]);
 
   return (
+    <UnifiedAudioContext.Provider value={{ soundEnabled, isPlaying, toggleSound }}>
+      {children}
+    </UnifiedAudioContext.Provider>
+  );
+}
+
+/**
+ * Single 44x44px speaker icon button used in both Beranda and Demo headers.
+ */
+export function SpeakerButton({ variant = 'hero' }: { variant?: 'hero' | 'demo' }) {
+  const { soundEnabled, toggleSound } = useUnifiedAudio();
+  return (
     <button
-      ref={btnRef}
       type="button"
-      className="music-btn"
-      aria-pressed={isPlaying}
-      onClick={handleToggle}
+      className={`speaker-btn speaker-btn-${variant}`}
+      aria-pressed={soundEnabled}
+      aria-label={soundEnabled ? 'Matikan musik dan suara' : 'Nyalakan musik dan suara'}
+      title={soundEnabled ? 'Suara aktif' : 'Suara mati'}
+      onClick={toggleSound}
     >
-      {isPlaying ? (
-        <VolumeX size={18} aria-hidden="true" />
+      {soundEnabled ? (
+        <Volume2 size={20} aria-hidden="true" />
       ) : (
-        <Music size={18} aria-hidden="true" />
+        <VolumeX size={20} aria-hidden="true" />
       )}
-      <span>{isPlaying ? 'Matikan musik' : 'Putar musik'}</span>
     </button>
   );
 }

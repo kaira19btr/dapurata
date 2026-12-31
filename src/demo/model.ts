@@ -10,6 +10,261 @@ export interface TempCheck {
   checkedAt?: string;
 }
 
+export type MenuId =
+  | 'ayam_kecap'
+  | 'telur_balado'
+  | 'ayam_suwir_kemangi'
+  | 'ayam_bakar'
+  | 'nasi_kuning';
+
+export interface MenuItemSpec {
+  id: MenuId;
+  tier: 'harian' | 'acara';
+  name: string;
+  price: number;
+  items: ReadonlyArray<{ label: string; weight: string }>;
+  allergens: ReadonlyArray<string>;
+}
+
+export const MENU_LIST: ReadonlyArray<MenuItemSpec> = [
+  {
+    id: 'ayam_kecap',
+    tier: 'harian',
+    name: 'Ayam Kecap',
+    price: 15000,
+    items: [
+      { label: 'Nasi', weight: '180 g' },
+      { label: 'Ayam kecap', weight: '80 g' },
+      { label: 'Tahu', weight: '40 g' },
+      { label: 'Tempe', weight: '40 g' },
+      { label: 'Buncis', weight: '50 g' },
+      { label: 'Sambal', weight: '10 g' },
+    ],
+    allergens: ['kedelai', 'mungkin gandum'],
+  },
+  {
+    id: 'telur_balado',
+    tier: 'harian',
+    name: 'Telur Balado',
+    price: 15000,
+    items: [
+      { label: 'Nasi', weight: '180 g' },
+      { label: 'Telur balado', weight: '55 g' },
+      { label: 'Tempe orek', weight: '50 g' },
+      { label: 'Kangkung', weight: '60 g' },
+    ],
+    allergens: ['telur', 'kedelai', 'mungkin gandum'],
+  },
+  {
+    id: 'ayam_suwir_kemangi',
+    tier: 'harian',
+    name: 'Ayam Suwir Kemangi',
+    price: 15000,
+    items: [
+      { label: 'Nasi', weight: '180 g' },
+      { label: 'Ayam suwir', weight: '70 g' },
+      { label: 'Tahu bacem', weight: '50 g' },
+      { label: 'Urap', weight: '60 g' },
+    ],
+    allergens: ['kedelai', 'mungkin gandum'],
+  },
+  {
+    id: 'ayam_bakar',
+    tier: 'acara',
+    name: 'Ayam Bakar',
+    price: 25000,
+    items: [
+      { label: 'Nasi', weight: '200 g' },
+      { label: 'Ayam bakar', weight: '120 g' },
+      { label: 'Tahu', weight: '40 g' },
+      { label: 'Tempe', weight: '40 g' },
+      { label: 'Lalapan', weight: '40 g' },
+      { label: 'Sambal', weight: '15 g' },
+      { label: 'Buah', weight: '80 g' },
+    ],
+    allergens: ['kedelai', 'mungkin gandum'],
+  },
+  {
+    id: 'nasi_kuning',
+    tier: 'acara',
+    name: 'Nasi Kuning',
+    price: 25000,
+    items: [
+      { label: 'Nasi kuning', weight: '200 g' },
+      { label: 'Ayam goreng', weight: '100 g' },
+      { label: 'Telur iris', weight: '25 g' },
+      { label: 'Tempe orek', weight: '40 g' },
+      { label: 'Perkedel', weight: '40 g' },
+      { label: 'Buah', weight: '80 g' },
+    ],
+    allergens: ['telur', 'kedelai', 'mungkin gandum'],
+  },
+];
+
+export function getMenusForOrderType(type: JenisPesanan): MenuItemSpec[] {
+  const tier = type === 'acara' ? 'acara' : 'harian';
+  return MENU_LIST.filter((m) => m.tier === tier);
+}
+
+export function getDefaultMenuId(type: JenisPesanan): MenuId {
+  return type === 'acara' ? 'ayam_bakar' : 'ayam_kecap';
+}
+
+export function getMenuById(id: MenuId): MenuItemSpec {
+  return MENU_LIST.find((m) => m.id === id) ?? MENU_LIST[0];
+}
+
+export interface KitchenReview {
+  id: string;
+  roleLabel: string;
+  rating: number;
+  dateLabel: string;
+  comment: string;
+  isNew?: boolean;
+}
+
+export interface KitchenOrderHistory {
+  code: string;
+  menu: string;
+  portions: number;
+  dateLabel: string;
+  tempResult: string;
+  status: 'Selesai' | 'Ditahan';
+}
+
+export interface KitchenReportSeed {
+  avgStars: number;
+  starCounts: Record<1 | 2 | 3 | 4 | 5, number>;
+  reviews: ReadonlyArray<KitchenReview>;
+  goodPoints: ReadonlyArray<string>;
+  improvePoints: ReadonlyArray<string>;
+  history: ReadonlyArray<KitchenOrderHistory>;
+}
+
+export const KITCHEN_REPORTS: Record<KitchenState['id'], KitchenReportSeed> = {
+  ani: {
+    avgStars: 4.8,
+    starCounts: { 5: 19, 4: 4, 3: 0, 2: 0, 1: 0 },
+    reviews: [
+      {
+        id: 'ani-r1',
+        roleLabel: 'Takmir masjid',
+        rating: 5,
+        dateLabel: '12 hari lalu',
+        comment: 'Bumbu ayam kecap meresap, nasi hangat saat dibuka, dan datang tepat waktu.',
+      },
+      {
+        id: 'ani-r2',
+        roleLabel: 'Panitia kajian',
+        rating: 5,
+        dateLabel: '20 hari lalu',
+        comment: 'Segel rapi, label batas makan jelas, dan semua porsi sesuai catatan menu.',
+      },
+      {
+        id: 'ani-r3',
+        roleLabel: 'Koordinator Jumat Berkah',
+        rating: 3,
+        dateLabel: '28 hari lalu',
+        comment: 'Rasa enak, tetapi dua kotak sambalnya agak bocor saat diangkat dari dus.',
+      },
+    ],
+    goodPoints: [
+      'Area masak bersih dan rutin mengirim foto bahan sebelum pukul 11.30.',
+      'Suhu inti lauk konsisten di atas 75°C pada tiga pesanan terakhir.',
+      'Takaran nasi dan lauk sesuai rincian timbangan.',
+    ],
+    improvePoints: [
+      'Pastikan tutup wadah sambal dikunci rapat sebelum kotak disegel.',
+      'Siapkan cadangan label batch saat menerima porsi pengganti mendadak.',
+    ],
+    history: [
+      { code: 'P011-A', menu: 'Ayam Kecap', portions: 70, dateLabel: '5 hari lalu', tempResult: '78°C', status: 'Selesai' },
+      { code: 'P009-A', menu: 'Ayam Suwir Kemangi', portions: 65, dateLabel: '12 hari lalu', tempResult: '76°C', status: 'Selesai' },
+      { code: 'P006-A', menu: 'Ayam Bakar', portions: 60, dateLabel: '20 hari lalu', tempResult: '79°C', status: 'Selesai' },
+    ],
+  },
+  budi: {
+    avgStars: 4.4,
+    starCounts: { 5: 10, 4: 6, 3: 3, 2: 0, 1: 0 },
+    reviews: [
+      {
+        id: 'budi-r1',
+        roleLabel: 'Panitia acara kampus',
+        rating: 5,
+        dateLabel: '8 hari lalu',
+        comment: 'Porsi pas, lauk matang merata, dan pengantaran sesuai jadwal.',
+      },
+      {
+        id: 'budi-r2',
+        roleLabel: 'Takmir masjid',
+        rating: 4,
+        dateLabel: '16 hari lalu',
+        comment: 'Tempe dan sayur segar, hanya bumbu agak sedikit lebih asin dari biasanya.',
+      },
+      {
+        id: 'budi-r3',
+        roleLabel: 'Koordinator Jumat Berkah',
+        rating: 3,
+        dateLabel: '25 hari lalu',
+        comment: 'Kotak datang terlambat sekitar 15 menit karena penataan akhir agak lama.',
+      },
+    ],
+    goodPoints: [
+      'Cepat merespons ketika diminta menangani porsi pengganti.',
+      'Kemas kotak rapi dan suhu hangat masih terjaga saat serah terima.',
+    ],
+    improvePoints: [
+      'Mulai proses penataan kotak 15 menit lebih awal untuk menjaga ketepatan waktu.',
+      'Jaga konsistensi takaran garam pada menu tumis dan orek tempe.',
+    ],
+    history: [
+      { code: 'P011-B', menu: 'Ayam Kecap', portions: 60, dateLabel: '5 hari lalu', tempResult: '75°C', status: 'Selesai' },
+      { code: 'P008-B', menu: 'Telur Balado', portions: 58, dateLabel: '16 hari lalu', tempResult: '74°C', status: 'Selesai' },
+      { code: 'P005-B', menu: 'Nasi Kuning', portions: 55, dateLabel: '25 hari lalu', tempResult: '73°C', status: 'Selesai' },
+    ],
+  },
+  citra: {
+    avgStars: 3.9,
+    starCounts: { 5: 5, 4: 6, 3: 3, 2: 2, 1: 0 },
+    reviews: [
+      {
+        id: 'citra-r1',
+        roleLabel: 'Panitia kajian',
+        rating: 5,
+        dateLabel: '10 hari lalu',
+        comment: 'Rasa rumahan dan potongan sayur buncis masih segar saat disantap.',
+      },
+      {
+        id: 'citra-r2',
+        roleLabel: 'Takmir masjid',
+        rating: 4,
+        dateLabel: '19 hari lalu',
+        comment: 'Porsi sesuai pesanan dan kotak bersih, hanya tiba sedikit mendekati jadwal.',
+      },
+      {
+        id: 'citra-r3',
+        roleLabel: 'Panitia buka puasa',
+        rating: 2,
+        dateLabel: '27 hari lalu',
+        comment: 'Satu batch sebelumnya belum cukup hangat dan harus ditahan pengawas.',
+      },
+    ],
+    goodPoints: [
+      'Rasa bumbu rumahan disukai penerima dan tampilan sayur segar.',
+      'Kooperatif mengikuti arahan pemeriksaan ulang dari pengawas.',
+    ],
+    improvePoints: [
+      'Pastikan api stabil dan waktu masak cukup agar semua lauk mencapai minimal 70°C.',
+      'Percepat pengecekan bahan datang agar tidak memotong waktu pemasakan.',
+    ],
+    history: [
+      { code: 'P011-C', menu: 'Ayam Kecap', portions: 50, dateLabel: '5 hari lalu', tempResult: '71°C', status: 'Selesai' },
+      { code: 'P007-C', menu: 'Telur Balado', portions: 50, dateLabel: '19 hari lalu', tempResult: '72°C', status: 'Selesai' },
+      { code: 'P004-C', menu: 'Ayam Suwir Kemangi', portions: 50, dateLabel: '27 hari lalu', tempResult: '64°C', status: 'Ditahan' },
+    ],
+  },
+};
+
 export interface KitchenState {
   id: 'ani' | 'budi' | 'citra';
   name: string;
@@ -32,6 +287,8 @@ export interface KitchenState {
   // Calculated after rating
   orderScore: number | null;
   newScore: number | null;
+  // New buyer reviews added live from Penerima role during this session
+  liveReviews: KitchenReview[];
 }
 
 export type OrderPhase =
@@ -46,6 +303,8 @@ export interface DemoState {
   phase: OrderPhase;
   // Takmir order fields
   orderType: JenisPesanan;
+  menuId: MenuId;
+  allergyNote: string;
   portions: number;
   handoverTime: string; // "HH:MM"
   // Active kitchen selected inside Dapur role
@@ -68,11 +327,11 @@ export const ORDER_PRICES: Record<
   acara: { label: 'Acara', price: 25000, min: 100 },
 };
 
-export const ROLE_LIST: ReadonlyArray<{ id: Role; label: string }> = [
-  { id: 'takmir', label: 'Takmir' },
-  { id: 'dapur', label: 'Dapur' },
-  { id: 'pengawas', label: 'Pengawas' },
-  { id: 'penerima', label: 'Penerima' },
+export const ROLE_LIST: ReadonlyArray<{ id: Role; label: string; desc: string }> = [
+  { id: 'takmir', label: 'Takmir', desc: 'Buat pesanan, pilih menu, dan lihat estimasi biaya.' },
+  { id: 'dapur', label: 'Dapur', desc: 'Catat suhu inti lauk dan pantau rapor dapur.' },
+  { id: 'pengawas', label: 'Pengawas', desc: 'Bagi porsi, pantau suhu, dan tangani batch tertahan.' },
+  { id: 'penerima', label: 'Penerima', desc: 'Cek kartu batch dan beri nilai pesanan.' },
 ];
 
 export const MIN_PORTION_PER_KITCHEN = 50;
@@ -107,6 +366,7 @@ export function createInitialKitchens(): KitchenState[] {
       buyerRating: null,
       orderScore: null,
       newScore: null,
+      liveReviews: [],
     },
     {
       id: 'budi',
@@ -125,6 +385,7 @@ export function createInitialKitchens(): KitchenState[] {
       buyerRating: null,
       orderScore: null,
       newScore: null,
+      liveReviews: [],
     },
     {
       id: 'citra',
@@ -143,6 +404,7 @@ export function createInitialKitchens(): KitchenState[] {
       buyerRating: null,
       orderScore: null,
       newScore: null,
+      liveReviews: [],
     },
   ];
 }
@@ -152,6 +414,8 @@ export function createInitialDemoState(): DemoState {
     role: 'takmir',
     phase: 'draft',
     orderType: 'buka',
+    menuId: 'ayam_kecap',
+    allergyNote: '',
     portions: 180,
     handoverTime: '16:45',
     selectedKitchenId: 'ani',
@@ -160,6 +424,113 @@ export function createInitialDemoState(): DemoState {
     submittedAt: '',
     deliveredAt: '',
   };
+}
+
+export function createSampleStateForRole(targetRole: Role): DemoState {
+  const base = createInitialDemoState();
+  const alloc = allocateOrder(180, base.kitchens);
+  const kitchens = base.kitchens.map((k) => ({
+    ...k,
+    mainPortions: alloc.portionsById[k.id],
+  }));
+
+  if (targetRole === 'pengawas') {
+    return {
+      ...base,
+      role: 'pengawas',
+      phase: 'allocated',
+      submittedAt: '11.00',
+      allergyNote: 'Pisahkan sambal untuk 20 kotak lansia',
+      kitchens,
+    };
+  }
+
+  if (targetRole === 'dapur') {
+    return {
+      ...base,
+      role: 'dapur',
+      phase: 'assigned',
+      submittedAt: '11.00',
+      allergyNote: 'Pisahkan sambal untuk 20 kotak lansia',
+      selectedKitchenId: 'citra',
+      kitchens: kitchens.map((k) => {
+        if (k.id === 'ani') {
+          return {
+            ...k,
+            mainCheck: {
+              temps: ['77', '78', '76'],
+              parsed: [77, 78, 76],
+              stage: 'lolos',
+              checkedAt: '14.28',
+            },
+          };
+        }
+        if (k.id === 'budi') {
+          return {
+            ...k,
+            mainCheck: {
+              temps: ['74', '75', '76'],
+              parsed: [74, 75, 76],
+              stage: 'lolos',
+              checkedAt: '14.32',
+            },
+          };
+        }
+        return {
+          ...k,
+          mainCheck: {
+            temps: ['62', '66', '64'],
+            parsed: [62, 66, 64],
+            stage: 'belum_matang',
+            checkedAt: '14.35',
+          },
+        };
+      }),
+    };
+  }
+
+  if (targetRole === 'penerima') {
+    return {
+      ...base,
+      role: 'penerima',
+      phase: 'delivered',
+      submittedAt: '11.00',
+      deliveredAt: '16.45',
+      allergyNote: 'Pisahkan sambal untuk 20 kotak lansia',
+      kitchens: kitchens.map((k) => {
+        if (k.id === 'citra') {
+          return {
+            ...k,
+            frozen: true,
+            mainCheck: {
+              temps: ['62', '66', '64'],
+              parsed: [62, 66, 64],
+              stage: 'ditahan',
+              checkedAt: '14.35',
+            },
+          };
+        }
+        return {
+          ...k,
+          mainCheck: {
+            temps: ['77', '78', '76'],
+            parsed: [77, 78, 76],
+            stage: 'lolos',
+            checkedAt: '14.30',
+          },
+          replacementPortions: 25,
+          replacementCheck: {
+            temps: ['76', '77', '75'],
+            parsed: [76, 77, 75],
+            stage: 'lolos',
+            checkedAt: '15.20',
+          },
+        };
+      }),
+    };
+  }
+
+  return base;
 }
 
 export function formatRupiah(n: number): string {

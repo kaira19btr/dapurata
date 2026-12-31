@@ -218,7 +218,47 @@
         min-height: 20px;
         font-size: 13px;
         line-height: 1.4;
+      }
+
+      #dapurata-loader .dl-stars {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      #dapurata-loader .dl-star {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.35;
+        animation: dl-twinkle var(--dl-dur, 2.4s) ease-in-out var(--dl-del, 0s) infinite;
+      }
+
+      #dapurata-loader .dl-moon {
+        position: absolute;
+        top: max(22px, 6vh);
+        right: max(20px, 8vw);
+        width: clamp(54px, 11vw, 92px);
+        height: clamp(54px, 11vw, 92px);
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      #dapurata-loader .dl-percent {
+        margin: 12px 0 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
         color: #F8C828;
+      }
+
+      #dapurata-loader .dl-audio-hint {
+        margin: 10px 0 0;
+        min-height: 20px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #FFF1C2;
         opacity: 0;
         transition: opacity 0.28s ease;
       }
@@ -255,6 +295,7 @@
       #dapurata-loader.is-error .dl-scan,
       #dapurata-loader.is-error .dl-steam-line,
       #dapurata-loader.is-error .dl-orbit-nodes,
+      #dapurata-loader.is-error .dl-percent,
       #dapurata-loader.is-error .dl-audio-hint {
         display: none;
       }
@@ -336,6 +377,11 @@
         100% { transform: scaleX(0.18); opacity: 0.45; }
       }
 
+      @keyframes dl-twinkle {
+        0%, 100% { opacity: 0.18; transform: scale(0.82); }
+        50% { opacity: 0.98; transform: scale(1.22); }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         #dapurata-loader {
           transition: none;
@@ -349,10 +395,12 @@
         #dapurata-loader .dl-core-glow,
         #dapurata-loader .dl-scan,
         #dapurata-loader .dl-steam-line,
-        #dapurata-loader .dl-rail-fill {
+        #dapurata-loader .dl-rail-fill,
+        #dapurata-loader .dl-star {
           animation: none;
         }
-        #dapurata-loader .dl-scan {
+        #dapurata-loader .dl-scan,
+        #dapurata-loader .dl-percent {
           opacity: 0;
         }
         #dapurata-loader .dl-rail-fill {
@@ -365,6 +413,16 @@
     <audio id="dapurata-bgm" src="/musik-dapurata.mp3" loop preload="auto"></audio>
     <div id="dapurata-loader" role="status" aria-live="polite" aria-label="Memuat Dapurata">
       <div class="dl-grid" aria-hidden="true"></div>
+      <div id="dapurata-stars" class="dl-stars" aria-hidden="true"></div>
+      <svg class="dl-moon" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <mask id="dl-crescent-mask">
+            <rect x="0" y="0" width="100" height="100" fill="#fff" />
+            <circle cx="62" cy="42" r="36" fill="#000" />
+          </mask>
+        </defs>
+        <circle cx="50" cy="50" r="38" fill="#F8C828" fill-opacity="0.88" mask="url(#dl-crescent-mask)" />
+      </svg>
       <div class="dl-aura" aria-hidden="true"></div>
       <div class="dl-frame">
         <div class="dl-emblem-wrap" aria-hidden="true">
@@ -542,13 +600,15 @@
         </div>
 
         <p class="dl-brand">Dapurata</p>
-        <p id="dapurata-loader-text" class="dl-text">Menyiapkan kotak makan...</p>
+        <p id="dapurata-loader-text" class="dl-text">Menyalakan dapur warga</p>
 
         <div class="dl-rails" aria-hidden="true">
           <div class="dl-rail dl-rail-1"><div class="dl-rail-fill"></div></div>
           <div class="dl-rail dl-rail-2"><div class="dl-rail-fill"></div></div>
           <div class="dl-rail dl-rail-3"><div class="dl-rail-fill"></div></div>
         </div>
+
+        <p id="dapurata-loader-percent" class="dl-percent">0%</p>
 
         <p id="dapurata-audio-hint" class="dl-audio-hint">
           Ketuk di mana saja untuk menyalakan musik
@@ -561,14 +621,48 @@
       (function () {
         var loader = document.getElementById('dapurata-loader');
         var textEl = document.getElementById('dapurata-loader-text');
+        var percentEl = document.getElementById('dapurata-loader-percent');
+        var starsWrap = document.getElementById('dapurata-stars');
         var reloadBtn = document.getElementById('dapurata-loader-reload');
         var audio = document.getElementById('dapurata-bgm');
         var STORAGE_KEY = 'dapurata-music-muted';
         var TARGET_VOLUME = 0.2;
         var FADE_MS = 2000;
+        var LOADER_MESSAGES = [
+          'Menyalakan dapur warga',
+          'Mengecek suhu makanan',
+          'Menata nasi kotak',
+        ];
+        var MIN_LOAD_MS = 3000;
+        var MAX_LOAD_MS = 6000;
+        var FAIL_MS = 10000;
+        var bootTime = Date.now();
 
-        if (loader && window.location.hash === '#demo' && textEl) {
-          textEl.textContent = 'Menyiapkan demo aplikasi...';
+        // Generate 60 deterministic twinkling stars in #FFF1C2 and #F8C828
+        if (starsWrap) {
+          var seed = 1409;
+          var rand = function () {
+            seed = (seed * 16807) % 2147483647;
+            return (seed - 1) / 2147483646;
+          };
+          var frag = document.createDocumentFragment();
+          for (var si = 0; si < 60; si++) {
+            var star = document.createElement('span');
+            star.className = 'dl-star';
+            var size = 1.5 + rand() * 2.2;
+            var left = rand() * 100;
+            var top = rand() * 100;
+            var col = rand() > 0.35 ? '#FFF1C2' : '#F8C828';
+            star.style.width = size.toFixed(1) + 'px';
+            star.style.height = size.toFixed(1) + 'px';
+            star.style.left = left.toFixed(2) + '%';
+            star.style.top = top.toFixed(2) + '%';
+            star.style.backgroundColor = col;
+            star.style.setProperty('--dl-dur', (1.8 + rand() * 2.4).toFixed(2) + 's');
+            star.style.setProperty('--dl-del', (rand() * 2.2).toFixed(2) + 's');
+            frag.appendChild(star);
+          }
+          starsWrap.appendChild(frag);
         }
 
         if (reloadBtn) {
@@ -642,7 +736,12 @@
           } catch (e) {
             // ignore
           }
-          if (ev && ev.target && ev.target.closest && ev.target.closest('.music-btn')) {
+          if (
+            ev &&
+            ev.target &&
+            ev.target.closest &&
+            (ev.target.closest('.music-btn') || ev.target.closest('.speaker-btn'))
+          ) {
             return;
           }
           var p = audio.play();
@@ -692,28 +791,84 @@
         if (!loader) return;
 
         var done = false;
+        var appReady = false;
+        var currentPct = 0;
         var reduced =
           window.matchMedia &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        var failTimer = window.setTimeout(function () {
-          if (done) return;
-          loader.classList.add('is-error');
-          loader.classList.remove('is-audio-blocked');
-          loader.setAttribute('role', 'alert');
-          loader.setAttribute('aria-label', 'Halaman gagal dimuat');
-          if (textEl) textEl.textContent = 'Halaman gagal dimuat';
-        }, 10000);
+        var setTextForPct = function (pct) {
+          if (!textEl || loader.classList.contains('is-error')) return;
+          var idx = pct < 34 ? 0 : pct < 68 ? 1 : 2;
+          if (textEl.textContent !== LOADER_MESSAGES[idx]) {
+            textEl.textContent = LOADER_MESSAGES[idx];
+          }
+        };
 
-        window.__dapurataReady = function () {
+        var closeLoader = function () {
           if (done) return;
           done = true;
           window.clearTimeout(failTimer);
+          window.clearTimeout(maxTimer);
+          if (pctRaf) window.cancelAnimationFrame(pctRaf);
+          currentPct = 100;
+          if (percentEl) percentEl.textContent = '100%';
+          setTextForPct(100);
           loader.classList.add('is-closing');
           loader.classList.remove('is-audio-blocked');
           window.setTimeout(function () {
             if (loader.parentNode) loader.parentNode.removeChild(loader);
           }, reduced ? 0 : 420);
+        };
+
+        var pctRaf = 0;
+        var tickPct = function () {
+          if (done || loader.classList.contains('is-error')) return;
+          var elapsed = Date.now() - bootTime;
+          var targetPct = appReady
+            ? Math.min(100, (elapsed / MIN_LOAD_MS) * 100)
+            : Math.min(92, (elapsed / MAX_LOAD_MS) * 96);
+          if (targetPct > currentPct) currentPct = targetPct;
+          if (percentEl && !reduced) {
+            percentEl.textContent = Math.round(currentPct) + '%';
+          }
+          setTextForPct(currentPct);
+          if (appReady && elapsed >= MIN_LOAD_MS) {
+            closeLoader();
+            return;
+          }
+          pctRaf = window.requestAnimationFrame(tickPct);
+        };
+        pctRaf = window.requestAnimationFrame(tickPct);
+
+        // Hard maximum 6s if main JS has booted; otherwise 10s error screen
+        var maxTimer = window.setTimeout(function () {
+          if (done) return;
+          if (window.__dapurataBooted) {
+            appReady = true;
+            closeLoader();
+          }
+        }, MAX_LOAD_MS);
+
+        var failTimer = window.setTimeout(function () {
+          if (done) return;
+          if (pctRaf) window.cancelAnimationFrame(pctRaf);
+          loader.classList.add('is-error');
+          loader.classList.remove('is-audio-blocked');
+          loader.setAttribute('role', 'alert');
+          loader.setAttribute('aria-label', 'Halaman gagal dimuat');
+          if (textEl) textEl.textContent = 'Halaman gagal dimuat';
+        }, FAIL_MS);
+
+        window.__dapurataReady = function () {
+          if (done) return;
+          appReady = true;
+          var elapsed = Date.now() - bootTime;
+          if (elapsed >= MIN_LOAD_MS) {
+            closeLoader();
+          } else {
+            window.setTimeout(closeLoader, MIN_LOAD_MS - elapsed);
+          }
         };
       })();
     </script>
