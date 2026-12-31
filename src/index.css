@@ -32,6 +32,9 @@ header.top a.demo-cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 v
 .lab{position:absolute;left:0;top:0;padding:6px 11px;border-radius:6px;background:var(--nasi);color:var(--malam);font-size:14px;line-height:1.25;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}.lab b{display:block;font-size:16px}.lab.gagal{background:var(--cabai);color:#fff}
 #tunggu{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding-inline:16px}
 .kecil{font-size:14px}
+.hero-meta-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
+.sound-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1.5px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(20,33,28,.45);color:#fff;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.sound-btn:hover{border-color:#fff;background:rgba(20,33,28,.72)}
 @media(max-width:860px){.panggung{background:
   radial-gradient(85% 30% at 50% 46%, rgba(248,200,40,.45) 0%, rgba(248,200,40,.18) 45%, rgba(248,200,40,0) 100%),
   linear-gradient(170deg, #14211C 0%, #0B4A38 50%, #007E5D 100%)}#cerita{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:36px;min-height:0}#cerita #layar{height:clamp(360px,54vh,480px);grid-column:1;grid-row:2;margin-inline:-16px}.lab{font-size:12px;padding:4px 8px}.lab b{font-size:13px}.aksi{gap:12px}.aksi .btn{min-width:186px;padding:0 14px}#titik button{width:24px}#titik{gap:0}.sambung{grid-row:3}#kisah{margin-top:0;min-height:5em}header.top a:not(:last-child){display:none}header.top a.demo-cta{padding:9px 14px;font-size:15px}h1{padding-top:8px}}

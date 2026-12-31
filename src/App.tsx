@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { Volume2, VolumeX } from 'lucide-react';
 import DemoPage from './demo/DemoPage';
 import { createInitialDemoState, DemoState } from './demo/model';
 import {
@@ -8,6 +9,7 @@ import {
   createFoodAssets,
   FoodAssets,
 } from './scene/nasiKotak';
+import { StorySoundEngine } from './scene/sound';
 
 type Jenis = 'buka' | 'rutin' | 'acara';
 
@@ -149,6 +151,7 @@ function LandingPage({
   onGoHome: () => void;
 }) {
   const [langkah, setLangkah] = useState(0);
+  const [muted, setMuted] = useState(false);
   const [webglReady, setWebglReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -159,16 +162,35 @@ function LandingPage({
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const stepRef = useRef(0);
+  const soundRef = useRef<StorySoundEngine | null>(null);
+  const reducedMotionRef = useRef(false);
   const sceneGoToStepRef = useRef<(n: number) => void>(() => {});
   const setStepRef = useRef<(n: number) => void>(() => {});
 
+  useEffect(() => {
+    const engine = new StorySoundEngine();
+    soundRef.current = engine;
+    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    return () => {
+      engine.dispose();
+      soundRef.current = null;
+    };
+  }, []);
+
   const setStep = (n: number) => {
+    const prev = stepRef.current;
     const next = ((Math.round(n) % S.length) + S.length) % S.length;
     stepRef.current = next;
     setLangkah(next);
+    soundRef.current?.playStepTransition(prev, next, reducedMotionRef.current);
     sceneGoToStepRef.current(next);
   };
   setStepRef.current = setStep;
+
+  const toggleMute = () => {
+    const nextMuted = soundRef.current ? soundRef.current.toggleMute() : !muted;
+    setMuted(nextMuted);
+  };
 
   useEffect(() => {
     const kotak = layarRef.current;
@@ -1487,9 +1509,19 @@ function LandingPage({
                 ))}
               </div>
             </div>
-            <p className="kecil" style={{ marginTop: 14 }}>
-              Satu kotak mewakili sekitar 10 porsi.
-            </p>
+            <div className="hero-meta-row">
+              <p className="kecil">Satu kotak mewakili sekitar 10 porsi.</p>
+              <button
+                type="button"
+                className="sound-btn"
+                aria-pressed={!muted}
+                aria-label={muted ? 'Nyalakan efek suara' : 'Matikan efek suara'}
+                onClick={toggleMute}
+              >
+                {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+                <span>{muted ? 'Suara mati' : 'Suara aktif'}</span>
+              </button>
+            </div>
           </div>
         </section>
       </div>
